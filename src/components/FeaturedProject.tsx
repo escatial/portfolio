@@ -8,7 +8,7 @@ export function FeaturedProject({ project, index }: { project: Project; index: n
   const flip = index % 2 === 1
 
   return (
-    <article className="grid gap-8 border-t border-line py-14 first:border-t-0 lg:grid-cols-12 lg:gap-12">
+    <article className="grid gap-8 border-t border-line py-14 lg:grid-cols-12 lg:gap-12">
       <div className={`lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
         <p className="eyebrow">
           {String(index + 1).padStart(2, '0')} / {project.category}

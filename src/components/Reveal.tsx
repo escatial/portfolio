@@ -18,6 +18,10 @@ export function Reveal({
       setShown(true)
       return
     }
+    if (typeof IntersectionObserver === 'undefined') {
+      setShown(true)
+      return
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -36,7 +40,9 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      style={shown ? undefined : { transitionDelay: `${delay}ms` }}
+      // transition-delay 必须留在「变化后」的样式里：CSS 过渡的时序参数取自 after-change style，
+      // 若在翻转 shown 的同一次提交里把 delay 移除，本次淡入会拿到 delay:0，阶梯入场失效。
+      style={{ transitionDelay: `${delay}ms` }}
       className={
         shown
           ? 'opacity-100 translate-y-0 transition-all duration-500 ease-out'

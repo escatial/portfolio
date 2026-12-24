@@ -28,29 +28,47 @@ export function ProjectCard({ project }: { project: Project }) {
         ) : null}
         {updated ? <span className="font-mono">{updated}</span> : null}
       </div>
-      {isFork && project.upstream ? (
-        <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
-          上游 {project.upstream}
-        </p>
-      ) : null}
     </>
   )
 
+  const upstreamRow =
+    isFork && project.upstream ? (
+      <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
+        上游{' '}
+        <a
+          href={`https://github.com/${project.upstream}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="underline decoration-line underline-offset-2 hover:text-accent"
+        >
+          {project.upstream}
+        </a>
+      </p>
+    ) : null
+
   if (!url) {
-    return <div className="card block">{body}</div>
+    return (
+      <div className="card block">
+        {body}
+        {upstreamRow}
+      </div>
+    )
   }
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="card group block focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      {body}
-      <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
-        查看仓库 <ArrowUpRight className="h-3 w-3" />
-      </span>
-    </a>
+    <div className="card group block">
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="block focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        {body}
+        <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
+          查看仓库 <ArrowUpRight className="h-3 w-3" />
+        </span>
+      </a>
+      {upstreamRow}
+    </div>
   )
 }

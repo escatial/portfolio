@@ -2257,16 +2257,18 @@ Expected: 构建通过，断言「通过」。
 ### Task 10: 图件资产
 
 **Files:**
-- Create: `public/shots/simulink-tool/work.png`
-- Create: `public/shots/simulink-tool/ai.png`
-- Create: `public/shots/simulink-tool/library-mobile.png`
+- Create: `public/shots/simulink-workbench/work.png`
+- Create: `public/shots/simulink-workbench/ai.png`
+- Create: `public/shots/simulink-workbench/library-mobile.png`
 - Create: `public/shots/invoice-ocr/architecture.png`
 - Create: `public/favicon.svg`
-- Modify: `src/data/curated.ts`（给 `simulink-tool` 补 `shots`）
+- Modify: `src/data/curated.ts`（给私有项目 `simulink-workbench` 补 `shots`）
 
 **Interfaces:**
 - Consumes: `E:\code\个人开发项目\仿真助手\.impeccable\review\final-*.png`；`E:\code\个人开发项目\202603\fapiaoOCR\fapiao-ocr-architecture.visual-check.2048x1320.dark.png`
-- Produces: `public/shots/**` 下的 **png** 图件；`curated.ts` 中 `simulink-tool.shots`
+- Produces: `public/shots/**` 下的 **png** 图件；`curated.ts` 中 `simulink-workbench.shots`
+
+> **实施期修订（2026-12-24，Task 10 审查发现）**：原计划把这三张图挂到公开仓库 `simulink-tool` 的精选卡片上。核实后确认图件来源 `E:\code\个人开发项目\仿真助手` 是本机**独立原型**（Node.js + SSH 隧道 + MATLAB 脚本生成），与公开仓库 `escatial/simulink-tool`（文档驱动建模方案生成器）不是同一个东西。最终口径：公开仓库卡片如实描述仓库本身且不带图；本机原型作为私有项目 `simulink-workbench`（控制模型工作台（本地原型））进入 S4，承接这三张图件，不提供仓库链接。图件目录同步更名为 `public/shots/simulink-workbench/`。
 
 - [ ] **Step 1: 复制并转换图件**
 
@@ -2274,7 +2276,7 @@ Run:
 
 ```powershell
 $src = 'E:\code\个人开发项目\仿真助手\.impeccable\review'
-$dst = 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool'
+$dst = 'E:\code\个人开发项目\portfolio\public\shots\simulink-workbench'
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 Copy-Item "$src\final-work-desktop.png" "$dst\work.png"
 Copy-Item "$src\final-ai-desktop.png" "$dst\ai.png"
@@ -2307,25 +2309,32 @@ Expected: 每个文件都小于 400KB。若某张超出，用系统的图片工�
 </svg>
 ```
 
-- [ ] **Step 4: 给 `simulink-tool` 补 shots**
+- [ ] **Step 4: 给私有项目 `simulink-workbench` 补 shots**
 
-在 `src/data/curated.ts` 的 `'simulink-tool'` 条目中加入：
+在 `src/data/curated.ts` 的 `standalone` 数组中 `'simulink-workbench'` 条目里加入：
 
 ```ts
     shots: [
       {
-        src: 'shots/simulink-tool/work.png',
-        alt: 'Simulink 文档驱动建模助手的建模工作台界面',
-        caption: '建模工作台：左侧模型库，中间结构预览，右侧参数编辑',
+        src: 'shots/simulink-workbench/work.png',
+        alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
+        caption: '工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
         width: 1440,
-        height: 900,
+        height: 1000,
       },
       {
-        src: 'shots/simulink-tool/ai.png',
-        alt: 'Simulink 助手的 AI 解析与生成面板',
-        caption: 'AI 解析结果先过结构与语义校验，再进入可编辑草稿',
+        src: 'shots/simulink-workbench/ai.png',
+        alt: 'AI 配置页：服务商、模型名称与 API Key 按账户保存',
+        caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
         width: 1440,
-        height: 900,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-workbench/library-mobile.png',
+        alt: '模块图册：常用 Simulink 模块与用法说明，可直接加入当前模型',
+        caption: '列出常用 Simulink 模块与用法说明，可直接加入当前模型',
+        width: 390,
+        height: 844,
       },
     ],
 ```

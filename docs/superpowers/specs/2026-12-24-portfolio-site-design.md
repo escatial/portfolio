@@ -111,7 +111,7 @@ interface Shot {
 | 序 | 项目 | tier | tier 依据 | 核心叙事 |
 |---|---|---|---|---|
 | 1 | 文献综述 Agent | original | `escatial/literature` | 学术写作全链路工具。7 节点事件驱动流式生成 + 可续传事件流（凭 job_id 全量重放）+ QA 软门禁。FastAPI/SQLAlchemy/SQLite + Vue3/TS/Element Plus/Vite/SSE。**后端 846 个 pytest**；交付保障层逐条对住 41 处锚点泄漏、章节乱序、整章缺失、QA 未送达四类缺陷 |
-| 2 | 仿真助手 | original | `escatial/simulink-tool` | 机械工程 × LLM。工作台原型/中文描述 → 检索编辑候选模型 → 生成 SVG 巡线图与 MATLAB 脚本 → 固定映射生成 Simulink 原生块；LLM 输出经 Schema + 语义校验进可编辑草稿；本地规则或 OpenAI/Anthropic 原生接口双通道 |
+| 2 | Simulink 文档驱动建模助手 | original | `escatial/simulink-tool` | 文档驱动建模方案生成器。DOCX / PDF / Markdown 需求文档 → 模块清单、参数表、连线表、结构图 + Markdown/JSON/CSV 方案包；自动抽取内容保留证据 ID 与待确认项，服务端校验 JSON Schema、证据 ID、参数状态与连接关系。React+TS+Vite / FastAPI+SQLAlchemy+SQLite / MinerU 适配器（可回退本地解析）/ OpenAI 兼容接口（可关闭用本地规则回退）。**首版不生成 .slx、不启动 MATLAB、不运行仿真** |
 | 3 | Prompt Sidebar | original | `escatial/Prompt-Plugin` | Chrome MV3 侧边栏提示词管理 + `{{变量}}` 模板 + Markdown 导入导出 + FastAPI/MySQL 账号与数据同步（后端不可用时保留本地数据，恢复后同步） |
 | 4 | 医疗问答知识库 | original | `escatial/Medical-Q-A` | RAG 检索式问答：把专业语料接入可溯源的问答链路 |
 | 5 | 问卷结果生成器 | original | `escatial/Questionnaire-Generator` | Vue 3 前端 + Python 后端，开放题/量表数据到可视化结果 |
@@ -121,11 +121,13 @@ interface Shot {
 
 **文案基调**（面向求职）：先讲真实痛点，再讲解法与工程取舍，最后给可验证的结果数字。不使用"赋能""闭环""一站式"这类空词堆砌。
 
-### 4.5 私有项目区（3 个，S4）
+### 4.5 私有项目区（4 个，S4）
 
-`发票 OCR` · `Excel 绘图插件` · `教案助手`（`escatial/Lesson-Plan-Generation`，私有）。每个含：解决什么痛点 / 实现方式 / 界面图 / 交付形态。**不写"可下载""GitHub 链接"等任何指向仓库的措辞**，统一标注"私有项目 · 可私下演示"。
+`发票 OCR` · `Excel 绘图插件` · `教案助手`（`escatial/Lesson-Plan-Generation`，私有）· `控制模型工作台（本地原型）`。每个含：解决什么痛点 / 实现方式 / 界面图 / 交付形态。**不写"可下载""GitHub 链接"等任何指向仓库的措辞**，统一标注"私有项目 · 可私下演示"。
 
 > 归属唯一性：`发票 OCR` 与 `Excel 绘图插件` **只出现在 S4**，不在 S3 精选区重复出现。
+>
+> **实施期修订（2026-12-24，Task 10 审查发现）**：原先 S3 的第 2 张卡片写着 `仿真助手`（中文描述/SSH 隧道/MATLAB 脚本），链接却指向 `escatial/simulink-tool`，图件又取自本机另一个独立原型 `E:\code\个人开发项目\仿真助手`——三者指向三个不同的东西。核实公开仓库 README 后确认：该仓库实为**文档驱动建模方案生成器**（需求文档 → 建模方案包），与本机原型的技术路线完全不同。修正为：S3 第 2 张卡片改为如实描述公开仓库（去掉图件）；本机原型作为第 4 个私有项目进入 S4，承接三张成品界面图，不提供仓库链接。
 
 ### 4.6 归档区
 

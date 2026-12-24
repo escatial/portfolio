@@ -1,3 +1,15 @@
+/**
+ * 构建产物泄漏检查。
+ *
+ * 语义说明：
+ * - `privateRepoNames` 只禁止私有仓库名的 **URL 形态**（`github.com/escatial/<name>`），
+ *   因为页面需要用中文项目名介绍这些仓库，仓库链接本身才是泄漏。
+ * - 裸技术名词（如 `OpenCV`、`Matlab` 等）出现在文案或技术栈标签里属于正常技术描述，
+ *   不构成泄漏，因此不作为命中项。
+ * - `hiddenNames` 与 `forbiddenAccounts` 例外：它们是禁止出现在页面上的字面串，
+ *   以裸词形式命中即算问题。
+ */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'

@@ -251,14 +251,15 @@ export const standalone: Project[] = [
       '浏览器与服务端都不执行 MATLAB，建模过程没有执行风险',
       '工作区、模型历史与模块图册全部留在本机浏览器，模型可复用到新项目',
     ],
-    stack: ['Node.js', 'TypeScript', 'SSH 隧道', '结构化输出校验', 'MATLAB 脚本生成'],
-    result: '本地运行的单机型工作台原型，首版面向团队内部使用，尚未开源',
+    stack: ['Node.js 22', 'Ajv / JSON Schema 校验', 'SVG 连线图生成', 'MATLAB 脚本生成'],
+    result: '本机运行的工作台原型（单机本地服务），尚未开源，也未开放试用',
     privateNote: '私有项目 · 可私下演示',
     shots: [
       {
         src: 'shots/simulink-workbench/work.png',
         alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
-        caption: '工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
+        caption:
+          '工作台：左侧导航，中间模型框图，右侧参数与连线编辑（本机原型，应用内品牌名为「仿真助手」）',
         width: 1440,
         height: 1000,
       },

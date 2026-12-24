@@ -50,21 +50,28 @@ export function PrivateShowcase() {
                 </p>
               ) : null}
               {p.shots?.length ? (
-                <figure className="mt-4 overflow-hidden rounded-lg border border-line bg-surface/40">
-                  <img
-                    src={assetUrl(p.shots[0].src)}
-                    alt={p.shots[0].alt}
-                    width={p.shots[0].width}
-                    height={p.shots[0].height}
-                    loading="lazy"
-                    className="w-full"
-                  />
-                  {p.shots[0].caption ? (
-                    <figcaption className="border-t border-line px-4 py-3 text-xs text-muted">
-                      {p.shots[0].caption}
-                    </figcaption>
-                  ) : null}
-                </figure>
+                <div className="mt-4 space-y-3">
+                  {p.shots.map((shot) => (
+                    <figure
+                      key={shot.src}
+                      className="overflow-hidden rounded-lg border border-line bg-surface/40"
+                    >
+                      <img
+                        src={assetUrl(shot.src)}
+                        alt={shot.alt}
+                        width={shot.width}
+                        height={shot.height}
+                        loading="lazy"
+                        className="w-full"
+                      />
+                      {shot.caption ? (
+                        <figcaption className="border-t border-line px-4 py-3 text-xs text-muted">
+                          {shot.caption}
+                        </figcaption>
+                      ) : null}
+                    </figure>
+                  ))}
+                </div>
               ) : null}
               {p.stack?.length ? (
                 <div className="mt-4 flex flex-wrap gap-2">

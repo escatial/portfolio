@@ -70,6 +70,41 @@ all reachable
 
 **通过。** 构建、断言、双视口布局、外链可达性、内容归属五项均无遗留问题；期间发现的技术栈失实与图件归属错配已在验收前修复并复审通过。
 
+## 7. 线上部署与核验（Task 12）
+
+- **线上地址**：https://escatial.github.io/portfolio/
+- **仓库**：`https://github.com/escatial/portfolio`（public），`main` 分支合并提交 `01e735d`
+- **部署方式**：GitHub Actions 工作流 `.github/workflows/deploy.yml`（`configure-pages@v5` + `upload-pages-artifact@v3` + `deploy-pages@v4`），Pages 来源设为 **GitHub Actions**（`build_type=workflow`）
+- **流水线状态**：run `51601223172` —— `success`，耗时 49 秒
+- **部署时间**：2026-12-24 22:07（UTC+8）
+
+> 计划原文 Step 4 写的是把 Pages 来源设为 `gh-pages` 分支，但同一份计划里的工作流 YAML 用的是 `deploy-pages@v4`（GitHub Actions 源），两者不能共存。实现按工作流 YAML 走 `build_type=workflow`，`gh-pages` 分支不再需要。
+
+### 线上核验结果
+
+| 项 | 结果 |
+|---|---|
+| 首页 HTML | 200，`content-type: text/html` |
+| `/portfolio/assets/index-*.js` | 200，`application/javascript; charset=utf-8`，65,489 B（gzip） |
+| `/portfolio/assets/index-*.css` | 200，`text/css; charset=utf-8`，3,620 B（gzip） |
+| `/portfolio/favicon.svg` | 200 |
+| 4 张图件 `/portfolio/shots/**` | 全部 200，`image/png` |
+| 渲染完整性 | 连续 3 次加载：**3/3 完整渲染**（`readyState=complete`，`#root` 有子节点，正文 7,550 字符） |
+| 精选项目 | `#featured h3` = **8** |
+| 私有项目 | `#private h3` = **4**，`#private a[href]` = **0**（无任何仓库链接） |
+| 禁用内容 | `maojiebc` / `马甲实战` 在正文中 0 命中 |
+
+### 已知问题：从本机网络访问 GitHub Pages 很慢（站点本身无问题）
+
+核验过程中曾出现「线上白屏」，排查结论是**链路问题，不是站点缺陷**：
+
+- 本机 DNS 把 `escatial.github.io` 解析到 `198.18.0.73`（TUN 假 IP 代理），且系统代理为 `127.0.0.1:7890`。
+- 绕过假 IP 直连 GitHub Pages 的 4 个边缘 IP（185.199.108–111.153），**65 KB 的 JS 仍需 18.9–32.5 秒**（TLS 握手就要 1.3–3.4 秒），而 482 B 的 HTML 只需 2.3 秒。
+- 页面在等待足够长时间后 3/3 完整渲染；同一 JS 在页面内 `fetch()` 立即拿到 200 与完整 65,489 B 响应体。
+- 即：**大响应体在当前网络路径上被拖到 20–30 秒**，浏览器在脚本下载完成前呈空白，超过 8 秒的探测窗口就会误判为「站点坏了」。
+
+对求职场景的影响：国内访问 GitHub Pages 的首屏会明显偏慢。缓解方案与取舍见交付说明（可选：换国内 CDN/静态托管，或把 JS 内联进 HTML 以减少一次串行请求）。
+
 ## 附：截图与脚本位置
 
 截图与 CDP 脚本在 `.superpowers/sdd/2026-12-24-portfolio-site/shots/`（该目录被 `.gitignore` 忽略，不进版本库）：

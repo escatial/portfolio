@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "个人作品集单页站 · AI 应用工程师 / 全栈开发",
+  "homepage": "https://escatial.github.io/portfolio/",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",

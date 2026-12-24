@@ -88,7 +88,8 @@ all reachable
 | `/portfolio/assets/index-*.js` | 200，`application/javascript; charset=utf-8`，65,489 B（gzip） |
 | `/portfolio/assets/index-*.css` | 200，`text/css; charset=utf-8`，3,620 B（gzip） |
 | `/portfolio/favicon.svg` | 200 |
-| 4 张图件 `/portfolio/shots/**` | 全部 200，`image/png` |
+| 4 张图件 `/portfolio/shots/**` | 全部 200，`image/png`，字节数与本地一致（173,862 / 66,412 / 46,792 / 42,677） |
+| 图件真实绘制 | 线上滚动到 S4 后，`invoice-ocr/architecture.png` 的 `naturalWidth = 2048`（已解码绘制），截图 `live-private-imaged.png` 可见 |
 | 渲染完整性 | 连续 3 次加载：**3/3 完整渲染**（`readyState=complete`，`#root` 有子节点，正文 7,550 字符） |
 | 精选项目 | `#featured h3` = **8** |
 | 私有项目 | `#private h3` = **4**，`#private a[href]` = **0**（无任何仓库链接） |

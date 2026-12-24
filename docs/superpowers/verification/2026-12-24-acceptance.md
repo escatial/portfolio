@@ -26,7 +26,7 @@
 - **S1 Hero**：首屏内可见 `escatial` 大标题、`AI 应用工程师 / 全栈开发` 眉标、两个 CTA（看精选项目 / 联系我）与 12 个技术标签，无遮挡。
 - **S2 能力概览**：两列网格对齐。
 - **S3 精选项目**：标题「八个能直接上手用的东西」与实际 8 张卡片一致；左栏痛点/方案/结果与右栏「界面截图」分栏不重叠；无真实截图的项目显示「该项目暂未提供界面截图」占位，不伪造图件。
-- **S4 私有项目**：4 张卡片（发票 OCR / Excel 绘图插件 / 教案助手 / 控制模型工作台（本地原型））；DOM 中 `#private a` = **0**，即没有任何指向仓库的链接；4 张图件全部渲染（`invoice-ocr/architecture.png` + `simulink-workbench/{work,ai,library-mobile}.png`），`naturalWidth` 均 > 0。
+- **S4 私有项目**：4 张卡片（发票 OCR / Excel 绘图插件 / 教案助手 / 控制模型工作台（本地原型））；DOM 中 `#private a` = **0**，即没有任何指向仓库的链接；4 张图件全部渲染（`invoice-ocr/architecture.webp` + `simulink-workbench/{work,ai,library-mobile}.webp`），`naturalWidth` 均 > 0。
 - **S5 项目归档**：「原创与实践 · 13」网格对齐；点开「收录与参考 · 32」后统计到 **「收录」角标 32 个**、**上游链接 32 条**，且每条上游都是真实 `<a href="https://github.com/owner/repo">`（样例 `HKUDS/Game-Anything`、`VoltAgent/awesome-design-md`、`XiaomingX/ai-money-maker-handbook`）。
 - **S6 持续输出**：四张卡片两列对齐。
 - **S7 联系方式 + 页脚**：GitHub 与邮箱两个通道完整，页脚「escatial · AI 应用工程师 / 全栈开发」与「本页由 Vite + React + Tailwind 构建」正常渲染。
@@ -90,6 +90,25 @@ all reachable
 | `/portfolio/favicon.svg` | 200 |
 | 4 张图件 `/portfolio/shots/**` | 全部 200，`image/png`，字节数与本地一致（173,862 / 66,412 / 46,792 / 42,677） |
 | 图件真实绘制 | 线上滚动到 S4 后，`invoice-ocr/architecture.png` 的 `naturalWidth = 2048`（已解码绘制），截图 `live-private-imaged.png` 可见 |
+
+## 8. 体积优化（Task 12 后续，用户裁定「先做体积优化」）
+
+| 改动 | 之前 | 之后 |
+|---|---|---|
+| 图件格式 | PNG × 4，合计 325 KB | **WebP q=0.78** × 4，合计 **153 KB**（↓53%） |
+| 首屏请求数 | HTML + CSS + JS = 3 次 | **1 次**（JS/CSS 内联进 HTML） |
+| `dist/index.html` | 0.62 KB | 209 KB（**gzip 69 KB**） |
+| 首屏总字节 | 69 KB（JS+CSS，gzip） | 69 KB（gzip，单请求） |
+| 图件字节 | 325 KB | 153 KB |
+
+实现要点：
+
+- 源 PNG 移到 `assets/shots-src/`（不进构建产物），`scripts/png-to-webp.mjs` 用无头浏览器 canvas 转码，**不引入 sharp 等原生依赖**；四张图逐张目视复核，架构图的小字与界面文字在 q=0.78 下仍清晰可读。
+- `scripts/inline-assets.mjs` 在 `vite build` 之后把 JS / CSS 内联进 `dist/index.html`，并删除已内联的产物文件；`</script` / `</style` 会转义，防止提前闭合标签。内联后 `dist/` 只剩 `index.html` + `favicon.svg` + 4 张 WebP。
+- 泄漏断言不受影响：`.html` 在扫描的文本扩展名里，内联后整份 bundle 都在 `index.html` 内，扫描覆盖范围反而变大。
+- 测试从 38 条增加到 **45 条**（新增 `scripts/sync-projects.test.mjs` 6 条、`scripts/inline-assets.test.mjs` 7 条）。
+
+优化后本地复核（真实浏览器 DOM）：Hero 正常、精选 8、私有 4、`#private a[href]` = 0、收录角标 32 / 上游链接 32、`architecture.webp` 的 `naturalWidth = 2048`、390 与 1440 视口横向溢出均为 0。
 | 渲染完整性 | 连续 3 次加载：**3/3 完整渲染**（`readyState=complete`，`#root` 有子节点，正文 7,550 字符） |
 | 精选项目 | `#featured h3` = **8** |
 | 私有项目 | `#private h3` = **4**，`#private a[href]` = **0**（无任何仓库链接） |

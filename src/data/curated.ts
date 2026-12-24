@@ -192,7 +192,7 @@ export const standalone: Project[] = [
     privateNote: '私有项目 · 可私下演示',
     shots: [
       {
-        src: 'shots/invoice-ocr/architecture.png',
+        src: 'shots/invoice-ocr/architecture.webp',
         alt: '发票 OCR 系统架构图',
         caption: '后端服务、图像管线与前端校对三层结构',
         width: 2048,
@@ -256,7 +256,7 @@ export const standalone: Project[] = [
     privateNote: '私有项目 · 可私下演示',
     shots: [
       {
-        src: 'shots/simulink-workbench/work.png',
+        src: 'shots/simulink-workbench/work.webp',
         alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
         caption:
           '工作台：左侧导航，中间模型框图，右侧参数与连线编辑。本机原型，应用内显示为「仿真助手」。',
@@ -264,14 +264,14 @@ export const standalone: Project[] = [
         height: 1000,
       },
       {
-        src: 'shots/simulink-workbench/ai.png',
+        src: 'shots/simulink-workbench/ai.webp',
         alt: 'AI 配置页：服务商、模型名称与 API Key 按账户保存',
         caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
         width: 1440,
         height: 1000,
       },
       {
-        src: 'shots/simulink-workbench/library-mobile.png',
+        src: 'shots/simulink-workbench/library-mobile.webp',
         alt: '模块图册：常用 Simulink 模块与用法说明，可直接加入当前模型',
         caption: '列出常用 Simulink 模块与用法说明，可直接加入当前模型',
         width: 390,

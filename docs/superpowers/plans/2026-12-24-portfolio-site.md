@@ -2271,6 +2271,11 @@ Expected: 构建通过，断言「通过」。
 
 > **实施期修订（2026-12-24，Task 10 审查发现）**：原计划把这三张图挂到公开仓库 `simulink-tool` 的精选卡片上。核实后确认图件来源 `E:\code\个人开发项目\仿真助手` 是本机**独立原型**（Node.js 22 + Ajv/JSON Schema 校验 + SVG 连线图生成 + MATLAB 脚本生成），与公开仓库 `escatial/simulink-tool`（文档驱动建模方案生成器）不是同一个东西。最终口径：公开仓库卡片如实描述仓库本身且不带图；本机原型作为私有项目 `simulink-workbench`（控制模型工作台（本地原型））进入 S4，承接这三张图件，不提供仓库链接。图件目录同步更名为 `public/shots/simulink-workbench/`。
 
+> **实施期修订三（2026-12-24，Task 12 部署后优化）**：Task 10 原计划「不做 WebP 转换，直接用 PNG」的前提是「源图都远小于 400KB」，但线上核验发现从国内访问 GitHub Pages 时 325KB 的 PNG 合计要 19–54 秒。最终改为：
+> - 源 PNG 移入 `assets/shots-src/`（不进构建产物），用 `scripts/png-to-webp.mjs`（无头浏览器 canvas，不引入 sharp 等原生依赖）转成 **WebP q=0.78** 存入 `public/shots/**`，四张合计 325KB → **153KB**，已逐张目视确认文字仍清晰；
+> - `curated.ts` 的 `shots[].src` 全部改为 `.webp`；
+> - 新增 `scripts/inline-assets.mjs`：构建后把 JS / CSS 内联进 `dist/index.html`，首屏从「HTML + CSS + JS」三次请求减为一次（HTML 209KB / gzip 69KB）。
+
 - [ ] **Step 1: 复制并转换图件**
 
 Run:

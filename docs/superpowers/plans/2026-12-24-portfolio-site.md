@@ -2266,7 +2266,7 @@ Expected: 构建通过，断言「通过」。
 
 **Interfaces:**
 - Consumes: `E:\code\个人开发项目\仿真助手\.impeccable\review\final-*.png`；`E:\code\个人开发项目\202603\fapiaoOCR\fapiao-ocr-architecture.visual-check.2048x1320.dark.png`
-- Produces: `public/shots/**` 下的 webp 图件；`curated.ts` 中 `simulink-tool.shots`
+- Produces: `public/shots/**` 下的 **png** 图件；`curated.ts` 中 `simulink-tool.shots`
 
 - [ ] **Step 1: 复制并转换图件**
 

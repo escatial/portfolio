@@ -1123,7 +1123,7 @@ export const overrides: Record<string, CuratedEntry> = {
       '所有线条的 Y 值自动汇总成一张表（序号 | X | y1 | y2 | …）',
       '导出 CSV 与 XLSX；数据存浏览器 localStorage，关掉再开仍在',
     ],
-    stack: ['Vue 3', 'TypeScript', 'Vite'],
+    stack: ['Vue 3', 'Vite', 'Tailwind CSS'],
     result: '纯静态前端，无需后端、数据库与 Docker，已部署为独立工具页并配好 Nginx 路径',
   },
   skills: {
@@ -1238,7 +1238,7 @@ export const standalone: Project[] = [
       '生成结果保留可编辑草稿，教师改完再定稿，而不是直接给一份不可动的成品',
       '前后端分离，生成过程与历史版本可追溯',
     ],
-    stack: ['FastAPI', 'Vue 3', 'TypeScript'],
+    stack: ['FastAPI', 'Vue 3', 'Vite'],
     result: '把重复劳动交给机器，把教学判断留给老师',
     privateNote: '私有项目 · 可私下演示',
   },
@@ -2319,7 +2319,8 @@ Expected: 每个文件都小于 400KB。若某张超出，用系统的图片工�
       {
         src: 'shots/simulink-workbench/work.png',
         alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
-        caption: '工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
+        caption:
+          '工作台：左侧导航，中间模型框图，右侧参数与连线编辑。本机原型，应用内显示为「仿真助手」。',
         width: 1440,
         height: 1000,
       },

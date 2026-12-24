@@ -63,3 +63,33 @@ describe('私有 showcase 项目', () => {
     expect(workbench?.shots).toHaveLength(3)
   })
 })
+
+describe('技术栈必须与项目真实依赖一致', () => {
+  it('simulink-workbench 的 stack 锁定为原型的四项真实依赖', () => {
+    const workbench = privates().find((p) => p.slug === 'simulink-workbench')
+    expect(workbench?.stack).toEqual([
+      'Node.js 22',
+      'Ajv / JSON Schema 校验',
+      'SVG 连线图生成',
+      'MATLAB 脚本生成',
+    ])
+  })
+
+  it('任何项目的 stack 都不得出现臆造的隧道依赖', () => {
+    for (const p of projects) {
+      for (const s of p.stack ?? []) {
+        expect(s).not.toMatch(/SSH|隧道|跳板/)
+      }
+    }
+  })
+
+  it('纯 JavaScript 的项目不得宣称 TypeScript', () => {
+    const pointDraw = projects.find((p) => p.slug === 'point-draw')
+    expect(pointDraw?.stack).toEqual(['Vue 3', 'Vite', 'Tailwind CSS'])
+    expect(pointDraw?.stack).not.toContain('TypeScript')
+
+    const lessonPlan = privates().find((p) => p.slug === 'lesson-plan-assistant')
+    expect(lessonPlan?.stack).toEqual(['FastAPI', 'Vue 3', 'Vite'])
+    expect(lessonPlan?.stack).not.toContain('TypeScript')
+  })
+})

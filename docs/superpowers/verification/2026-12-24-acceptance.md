@@ -1,0 +1,82 @@
+# 本地验收记录 — escatial 个人作品集站
+
+- 日期：2026-12-24
+- 验收对象：`feature/portfolio-site` 分支，HEAD `2f03592`
+- 预览地址：`http://localhost:4173/portfolio/`（`vite preview`，`base = /portfolio/`）
+- 验收方式：CDP（Chrome 159 headless，`Emulation.setDeviceMetricsOverride` 精确设定视口）+ DOM 查询 + 产物扫描
+
+## 1. 构建与断言
+
+| 项 | 命令 | 结果 |
+|---|---|---|
+| 类型检查 | `npm run typecheck` | 通过（exit 0） |
+| 单元/数据测试 | `npm test` | **32 passed / 3 files**（`merge.test.ts` 14 + `content.test.ts` 11 + `assert-no-private.test.mjs` 7） |
+| 生产构建 | `npm run build` | 通过，`dist/index.html` 0.61 kB、CSS 14.43 kB、JS 185.23 kB（gzip 65.08 kB） |
+| 泄漏断言 | `node scripts/assert-no-private.mjs` | `assert-no-private: 通过，dist/ 未命中任何禁止内容（扫描 4 个顶层条目）` |
+
+## 2. 双视口布局
+
+| 视口 | `innerWidth` | `documentElement.scrollWidth` | 横向溢出元素 | 结论 |
+|---|---|---|---|---|
+| 390 × 844（移动） | 390 | 390 | **0** | 无横向滚动，文字与标签正常换行 |
+| 1440 × 900（桌面） | 1440 | 1425 | **0** | 无横向溢出（1425 为滚动条宽度） |
+
+逐屏结论（1440×900）：
+
+- **S1 Hero**：首屏内可见 `escatial` 大标题、`AI 应用工程师 / 全栈开发` 眉标、两个 CTA（看精选项目 / 联系我）与 12 个技术标签，无遮挡。
+- **S2 能力概览**：两列网格对齐。
+- **S3 精选项目**：标题「八个能直接上手用的东西」与实际 8 张卡片一致；左栏痛点/方案/结果与右栏「界面截图」分栏不重叠；无真实截图的项目显示「该项目暂未提供界面截图」占位，不伪造图件。
+- **S4 私有项目**：4 张卡片（发票 OCR / Excel 绘图插件 / 教案助手 / 控制模型工作台（本地原型））；DOM 中 `#private a` = **0**，即没有任何指向仓库的链接；4 张图件全部渲染（`invoice-ocr/architecture.png` + `simulink-workbench/{work,ai,library-mobile}.png`），`naturalWidth` 均 > 0。
+- **S5 项目归档**：「原创与实践 · 13」网格对齐；点开「收录与参考 · 32」后统计到 **「收录」角标 32 个**、**上游链接 32 条**，且每条上游都是真实 `<a href="https://github.com/owner/repo">`（样例 `HKUDS/Game-Anything`、`VoltAgent/awesome-design-md`、`XiaomingX/ai-money-maker-handbook`）。
+- **S6 持续输出**：四张卡片两列对齐。
+- **S7 联系方式 + 页脚**：GitHub 与邮箱两个通道完整，页脚「escatial · AI 应用工程师 / 全栈开发」与「本页由 Vite + React + Tailwind 构建」正常渲染。
+
+移动视口（390×844）复核：Hero 文字正常折行、技术标签自动换行、精选与私有项目卡片单列堆叠、按钮可点、无横向滚动。
+
+## 3. 外链可达性
+
+从 `dist/index.html` + `dist/assets/*.js` 抽取全部 `https://github.com/...` 链接，去重后 **55 条**，并发 HEAD 请求逐条检查：
+
+```
+unique github urls: 55
+all reachable
+```
+
+异常 0 条（含 fork 上游链接）。
+
+## 4. 内容与归属核验（真实浏览器 DOM）
+
+| 约束 | 实测 |
+|---|---|
+| 主角身份只允许 `escatial` | `document.body.innerText` 正则 `/maojiebc\|马甲实战/` → `false` |
+| Hero 展示 `escatial` + `AI 应用工程师 / 全栈开发` | 标题 `escatial · AI 应用工程师 / 全栈开发`，眉标与页脚一致 |
+| S4 不渲染任何仓库链接 | `#private a` → `[]` |
+| 归属唯一：发票 OCR / Excel 绘图插件 只在 S4 | 页面文本中各出现 1 次，均在 `#private` 内 |
+| fork 必须有「收录」角标 + 上游链接 | 角标 32 / 上游链接 32，一一对应 |
+| 精选数量与标题「八个」一致 | `#featured h3` = 8 个，与 `featuredProjects()` 返回值一致 |
+| 私有项目数量 | `#private h3` = 4 个 |
+
+## 5. 验收过程中发现并修复的问题
+
+| # | 问题 | 处理 |
+|---|---|---|
+| 1 | 精选卡片「S3 第 2 张」文案 / 链接 / 图件指向三个不同的东西 | Task 10 修复轮：公开仓库卡片如实描述仓库且不带图，本机原型作为第 4 个私有项目进入 S4 |
+| 2 | 私有项目 `控制模型工作台` 技术栈含 `SSH 隧道`、`TypeScript`，原型里根本不存在（纯 ESM JS，唯一依赖 Ajv） | 按原型真实依赖改为 `Node.js 22 / Ajv · JSON Schema 校验 / SVG 连线图生成 / MATLAB 脚本生成` |
+| 3 | `Point Draw` 与 `教案助手` 技术栈都宣称 `TypeScript`，两者前端均为纯 JS | 改为 `Vue 3 / Vite / Tailwind CSS` 与 `FastAPI / Vue 3 / Vite` |
+| 4 | `PrivateShowcase` 只渲染 `p.shots[0]`，另两张图进了 dist 却无引用 | 改为遍历 `p.shots` 渲染全部图件 |
+| 5 | 技术栈失实缺少回归保护 | `src/data/content.test.ts` 增加技术栈锁定断言（用例 21 → 32） |
+
+## 6. 验收结论
+
+**通过。** 构建、断言、双视口布局、外链可达性、内容归属五项均无遗留问题；期间发现的技术栈失实与图件归属错配已在验收前修复并复审通过。
+
+## 附：截图与脚本位置
+
+截图与 CDP 脚本在 `.superpowers/sdd/2026-12-24-portfolio-site/shots/`（该目录被 `.gitignore` 忽略，不进版本库）：
+
+- `cdp-mobile.png` / `cdp-desktop.png` —— 双视口首屏
+- `sec-featured-desktop.png` —— S3 精选区
+- `sec-private-desktop.png` / `sec-private-mobile.png` —— S4 私有项目区（含图件）
+- `sec-archive-desktop.png` —— S5 归档区（原创）
+- `sec-forks-desktop.png` —— S5 归档区（收录，含角标与上游链接）
+- `sec-contact-desktop.png` / `sec-footer-desktop.png` —— S6 / S7 与页脚

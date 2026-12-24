@@ -357,7 +357,6 @@ git commit -m "feat: 初始化 Vite + React + Tailwind 脚手架与设计基座"
     "langchain-v0.3",
     "Paper-reproduction",
     "mathtool",
-    "OpenCV",
     "mathematics-modeling",
     "NLP-Hands-on-learning",
     "data_analysis",
@@ -523,12 +522,20 @@ describe('scanText', () => {
   })
 
   it('私有仓库名出现在正文也算命中', () => {
-    expect(scanText('这个仓库叫 fapiaoOCR', config)).toContain('hiddenName: fapiaoOCR')
+    const hits = scanText('这个仓库叫 workTool', config)
+    expect(hits).toContain('hiddenName: workTool')
+  })
+
+  it('private-showcase 的项目名允许出现，只拦 URL', () => {
+    // 发票 OCR / Excel 绘图插件 / 教案助手要在页面上介绍，不能被名字拦掉
+    expect(scanText('发票 OCR（fapiaoOCR 项目）是可以展示的', config)).toEqual([])
   })
 })
 ```
 
-> 注意：`fapiaoOCR` 既在 `hiddenNames` 也在 `privateRepoNames` 中——`hiddenNames` 覆盖"任何位置出现"，`privateRepoNames` 覆盖"URL 形式"。测试中 `workTool` 同理。
+> **预检修正 1**：本用例原写作「私有仓库名出现在正文也算命中」并期望 `hiddenName: fapiaoOCR`，但 `fapiaoOCR` 是 `private-showcase` 项目，名字必须能出现在页面上 —— 期望值写反了，会让测试必然失败。已改为用 `workTool`（真正需要隐藏的名字）验证，并把「showcase 名字允许出现」单独固化为一条用例。
+>
+> **预检修正 2**：`config/forbidden.json` 的 `hiddenNames` 原本包含 `OpenCV`，但发票 OCR 的技术栈文案里就要写「OpenCV 图像处理」—— 断言会在构建时误判失败。已把 `OpenCV` 从 `hiddenNames` 移出，只保留在 `privateRepoNames`（拦 URL 形式）。`hiddenNames` 只放既敏感、又不可能作为技术名词出现在页面上的字符串。
 
 - [ ] **Step 4: 跑测试确认通过**
 
@@ -538,7 +545,7 @@ Run:
 & 'C:\Program Files\nodejs\npm.cmd' test
 ```
 
-Expected: `scripts/assert-no-private.test.mjs` 的 6 个用例全部 passed。若 `assert-no-private.mjs` 被当作脚本误执行导致退出，先修 `main()` 的入口判定（用 `pathToFileURL`）。
+Expected: `scripts/assert-no-private.test.mjs` 的 7 个用例全部 passed。若 `assert-no-private.mjs` 被当作脚本误执行导致退出，先修 `main()` 的入口判定（用 `pathToFileURL`）。
 
 - [ ] **Step 5: 验证构建 + 断言联动**
 
@@ -1034,17 +1041,18 @@ export const overrides: Record<string, CuratedEntry> = {
     category: '工程工具',
     featured: true,
     featuredOrder: 2,
-    tagline: '用中文描述或工作台原型，生成可编辑的 Simulink 原生模型与 MATLAB 脚本',
+    tagline: '把需求文档变成可追溯的 Simulink 建模方案，而不是一张不能复现的图',
     problem:
-      'Simulink 建模门槛高，工程师的经验大量沉淀在"怎么搭"而不是"画什么"里。新人拿到需求只能从空白模型开始试错，老手的建模路径无法被复用。',
+      '工程师拿到一份需求文档后，真正花时间的是从文字里还原出模块、参数与连线关系。这件事要么靠资深工程师手工整理，要么就只能靠画图。',
     solution: [
-      '输入中文描述或工作台原型，检索并编辑候选模型，再生成 SVG 巡线图与 MATLAB 脚本',
-      '模型结构通过固定映射生成 Simulink 原生块，而不是画一张不痛快的示意图',
-      'LLM 返回先过 Schema 结构校验、再过语义校验，才进入可编辑草稿；不合格结果不会污染模型',
-      '浏览器与服务端分离，浏览器和服务端都不执行 MATLAB，避免把执行风险带进建模流程',
+      'DOCX / PDF / Markdown 需求文档解析为结构化建模方案；MinerU 适配器不可用时回退到本地文本解析',
+      '输出模块清单、参数表、连线表、结构图，以及 Markdown / JSON / CSV 方案包',
+      '所有自动抽取内容都保留证据 ID 与待确认项，服务端校验 JSON Schema、证据 ID、参数状态与连接关系',
+      'LLM 只负责从论文证据生成候选数学模型与仿真方案，不直接生成最终图形；未配置 LLM 时退回本地规则抽取并明确标注需人工复核',
     ],
-    stack: ['Node.js', 'TypeScript', 'LLM API 适配', 'SSH 隧道', 'Schema 校验', 'MATLAB 脚本生成'],
-    result: '机械工程背景与 AI 工程能力的交叉点：把行业建模经验做成可被 AI 调用的标准动作',
+    stack: ['React', 'TypeScript', 'Vite', 'FastAPI', 'SQLAlchemy', 'SQLite', 'MinerU', 'OpenAI 兼容接口', 'pytest'],
+    result:
+      '首版不生成 .slx、不启动 MATLAB、不运行仿真——先把方案与证据做对；另附 PRD、系统设计与可行性分析三份需求文档',
   },
   'Prompt-Plugin': {
     slug: 'prompt-plugin',
@@ -1115,7 +1123,7 @@ export const overrides: Record<string, CuratedEntry> = {
       '所有线条的 Y 值自动汇总成一张表（序号 | X | y1 | y2 | …）',
       '导出 CSV 与 XLSX；数据存浏览器 localStorage，关掉再开仍在',
     ],
-    stack: ['Vue 3', 'TypeScript', 'Vite'],
+    stack: ['Vue 3', 'Vite', 'Tailwind CSS'],
     result: '纯静态前端，无需后端、数据库与 Docker，已部署为独立工具页并配好 Nginx 路径',
   },
   skills: {
@@ -1192,7 +1200,7 @@ export const standalone: Project[] = [
     privateNote: '私有项目 · 可私下演示',
     shots: [
       {
-        src: 'shots/invoice-ocr/architecture.webp',
+        src: 'shots/invoice-ocr/architecture.png',
         alt: '发票 OCR 系统架构图',
         caption: '后端服务、图像管线与前端校对三层结构',
         width: 2048,
@@ -1230,7 +1238,7 @@ export const standalone: Project[] = [
       '生成结果保留可编辑草稿，教师改完再定稿，而不是直接给一份不可动的成品',
       '前后端分离，生成过程与历史版本可追溯',
     ],
-    stack: ['FastAPI', 'Vue 3', 'TypeScript'],
+    stack: ['FastAPI', 'Vue 3', 'Vite'],
     result: '把重复劳动交给机器，把教学判断留给老师',
     privateNote: '私有项目 · 可私下演示',
   },
@@ -1258,9 +1266,11 @@ Run:
 & 'C:\Program Files\nodejs\npm.cmd' run typecheck
 ```
 
-Expected: 测试共 17 个用例全部 passed（Task 2 的 6 个 + 本任务的 11 个）；typecheck 无错误。
+Expected: 测试共 19 个用例全部 passed（Task 2 的 7 个 + 本任务的 12 个）；typecheck 无错误。
 
-> 本任务的 11 个用例分布：`mergeProjects` 6 个、`repoUrl` 2 个、`featuredProjects 与 archiveProjects` 3 个。
+> 本任务的 12 个用例分布：`mergeProjects` 7 个、`repoUrl` 2 个、`featuredProjects 与 archiveProjects` 3 个。
+>
+> **计划缺陷（实现时已修正）**：本任务的 `curated.ts` 代码块里，`excel-draw-plugin` 与 `lesson-plan-assistant` 两条 standalone 漏了必填字段 `featured`，会导致 `tsc` 报 TS2741。实现时按同文件第一条 standalone 的写法补上 `featured: false`，未改动任何文案。
 
 - [ ] **Step 7: 提交**
 
@@ -1369,6 +1379,10 @@ export function Reveal({
       setShown(true)
       return
     }
+    if (typeof IntersectionObserver === 'undefined') {
+      setShown(true)
+      return
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -1387,7 +1401,9 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      style={shown ? undefined : { transitionDelay: `${delay}ms` }}
+      // transition-delay 必须留在「变化后」的样式里：CSS 过渡的时序参数取自 after-change style，
+      // 若在翻转 shown 的同一次提交里把 delay 移除，本次淡入会拿到 delay:0，阶梯入场失效。
+      style={{ transitionDelay: `${delay}ms` }}
       className={
         shown
           ? 'opacity-100 translate-y-0 transition-all duration-500 ease-out'
@@ -1399,6 +1415,10 @@ export function Reveal({
   )
 }
 ```
+
+> **审查修正 3（Task 5 修复轮）**：`delay` 原本写成 `style={shown ? undefined : { transitionDelay: ... }}`，实测为无效 —— 过渡的时序参数取自 after-change style，翻转 `shown` 的同一次提交正好把 delay 移除，淡入拿到 delay:0。改为无条件保留 `transitionDelay`。
+>
+> **审查修正 4（Task 5 修复轮）**：补 `typeof IntersectionObserver === 'undefined'` 兜底。`src/App.tsx` 没有错误边界，一旦构造 `IntersectionObserver` 抛错，React 18 会卸载整棵组件树，访客看到的是空白页而不是降级内容。
 
 - [ ] **Step 4: 写 `src/components/ProjectCard.tsx`**
 
@@ -1433,33 +1453,53 @@ export function ProjectCard({ project }: { project: Project }) {
         ) : null}
         {updated ? <span className="font-mono">{updated}</span> : null}
       </div>
-      {isFork && project.upstream ? (
-        <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
-          上游 {project.upstream}
-        </p>
-      ) : null}
     </>
   )
 
+  const upstreamRow =
+    isFork && project.upstream ? (
+      <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
+        上游{' '}
+        <a
+          href={`https://github.com/${project.upstream}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="underline decoration-line underline-offset-2 hover:text-accent"
+        >
+          {project.upstream}
+        </a>
+      </p>
+    ) : null
+
   if (!url) {
-    return <div className="card block">{body}</div>
+    return (
+      <div className="card block">
+        {body}
+        {upstreamRow}
+      </div>
+    )
   }
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="card group block focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      {body}
-      <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
-        查看仓库 <ArrowUpRight className="h-3 w-3" />
-      </span>
-    </a>
+    <div className="card group block">
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="block focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        {body}
+        <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
+          查看仓库 <ArrowUpRight className="h-3 w-3" />
+        </span>
+      </a>
+      {upstreamRow}
+    </div>
   )
 }
 ```
+
+> **审查修正 5（Task 5 修复轮）**：全局约束要求 fork 卡片同时渲染「收录」角标**和上游 `owner/repo` 链接**。原实现只把上游渲染成纯文本；而把 `<a>` 直接嵌进卡片外层 `<a>` 又是非法 HTML。改为：卡片外层是 `<div>`，仓库链接与上游链接各自独立；上游行放在仓库 `<a>` 之外。
 
 - [ ] **Step 5: 写 `src/components/FeaturedProject.tsx`**
 
@@ -1474,7 +1514,7 @@ export function FeaturedProject({ project, index }: { project: Project; index: n
   const flip = index % 2 === 1
 
   return (
-    <article className="grid gap-8 border-t border-line py-14 first:border-t-0 lg:grid-cols-12 lg:gap-12">
+    <article className="grid gap-8 border-t border-line py-14 lg:grid-cols-12 lg:gap-12">
       <div className={`lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
         <p className="eyebrow">
           {String(index + 1).padStart(2, '0')} / {project.category}
@@ -1611,7 +1651,7 @@ export const hero = {
   secondaryCta: { label: '联系我', href: '#contact' },
   stack: [
     'Python', 'FastAPI', 'Vue 3', 'React', 'TypeScript', 'Node.js',
-    'Flask', 'SQLAlchemy', 'PostgreSQL', 'SQLite', 'Tailwind CSS', 'Chrome MV3',
+    'Flask', 'SQLAlchemy', 'SQLite', 'MySQL', 'Tailwind CSS', 'Chrome MV3',
   ],
 }
 
@@ -1631,7 +1671,7 @@ export const capabilities = {
     {
       title: '浏览器扩展与桌面端',
       body: '把能力送到用户手边：Chrome 扩展、Excel 插件、PyInstaller 桌面程序，全部打包成可安装产物。',
-      tags: ['Chrome MV3', 'Excel xlam', 'PyInstaller', '.NET WPF'],
+      tags: ['Chrome MV3', 'Excel xlam', 'PyInstaller', 'WPF'],
     },
     {
       title: '数据管道与检索',
@@ -1894,6 +1934,7 @@ import { Lock } from 'lucide-react'
 import { Section } from '../components/Section'
 import { Reveal } from '../components/Reveal'
 import { Tag } from '../components/Tag'
+import { assetUrl } from '../lib/merge'
 import { projects } from '../data/projects'
 
 export function PrivateShowcase() {
@@ -1903,7 +1944,7 @@ export function PrivateShowcase() {
       id="private"
       eyebrow="私有项目"
       title="仓库未公开，但东西是真的"
-      lead="下面三个项目代码没有开源，内容属实。它们反映的是我实际交付过的形态——服务、桌面程序、Excel 插件。演示与细节可以私下提供。"
+      lead="下面四个项目代码没有开源，内容属实。它们反映的是我实际交付过的形态——本地原型、服务、桌面程序、Excel 插件。演示与细节可以私下提供。"
     >
       <div className="grid gap-4 lg:grid-cols-3">
         {list.map((p, i) => (
@@ -1917,12 +1958,45 @@ export function PrivateShowcase() {
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted">{p.tagline}</p>
               {p.problem ? (
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">{p.problem}</p>
+                <div className="mt-4">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.15em] text-muted">痛点</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">{p.problem}</p>
+                </div>
+              ) : null}
+              {p.solution?.length ? (
+                <div className="mt-4">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.15em] text-muted">实现方式</h4>
+                  <ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-300">
+                    {p.solution.map((s) => (
+                      <li key={s} className="flex gap-2">
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                        <span>{s}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
               {p.result ? (
                 <p className="mt-4 rounded-lg border border-accent/25 bg-accent/[0.06] p-3 text-sm leading-relaxed text-slate-200">
                   {p.result}
                 </p>
+              ) : null}
+              {p.shots?.length ? (
+                <figure className="mt-4 overflow-hidden rounded-lg border border-line bg-surface/40">
+                  <img
+                    src={assetUrl(p.shots[0].src)}
+                    alt={p.shots[0].alt}
+                    width={p.shots[0].width}
+                    height={p.shots[0].height}
+                    loading="lazy"
+                    className="w-full"
+                  />
+                  {p.shots[0].caption ? (
+                    <figcaption className="border-t border-line px-4 py-3 text-xs text-muted">
+                      {p.shots[0].caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
               ) : null}
               {p.stack?.length ? (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -1960,7 +2034,7 @@ export function Archive() {
       id="archive"
       eyebrow="项目归档"
       title="其余全部仓库"
-      lead="包括早期项目、学习笔记与外部项目的收录整理。收录的仓库来自他人开源项目，卡片上标注了上游原作者。"
+      lead="包括早期自建项目与外部开源项目的收录整理。收录的仓库来自他人开源项目，卡片上标注了上游原作者。"
     >
       <h3 className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
         原创与实践 · {originals.length}
@@ -2184,14 +2258,18 @@ Expected: 构建通过，断言「通过」。
 ### Task 10: 图件资产
 
 **Files:**
-- Create: `public/shots/simulink-tool/*.webp`
-- Create: `public/shots/invoice-ocr/architecture.webp`
+- Create: `public/shots/simulink-workbench/work.png`
+- Create: `public/shots/simulink-workbench/ai.png`
+- Create: `public/shots/simulink-workbench/library-mobile.png`
+- Create: `public/shots/invoice-ocr/architecture.png`
 - Create: `public/favicon.svg`
-- Modify: `src/data/curated.ts`（给 `simulink-tool` 补 `shots`）
+- Modify: `src/data/curated.ts`（给私有项目 `simulink-workbench` 补 `shots`）
 
 **Interfaces:**
 - Consumes: `E:\code\个人开发项目\仿真助手\.impeccable\review\final-*.png`；`E:\code\个人开发项目\202603\fapiaoOCR\fapiao-ocr-architecture.visual-check.2048x1320.dark.png`
-- Produces: `public/shots/**` 下的 webp 图件；`curated.ts` 中 `simulink-tool.shots`
+- Produces: `public/shots/**` 下的 **png** 图件；`curated.ts` 中 `simulink-workbench.shots`
+
+> **实施期修订（2026-12-24，Task 10 审查发现）**：原计划把这三张图挂到公开仓库 `simulink-tool` 的精选卡片上。核实后确认图件来源 `E:\code\个人开发项目\仿真助手` 是本机**独立原型**（Node.js 22 + Ajv/JSON Schema 校验 + SVG 连线图生成 + MATLAB 脚本生成），与公开仓库 `escatial/simulink-tool`（文档驱动建模方案生成器）不是同一个东西。最终口径：公开仓库卡片如实描述仓库本身且不带图；本机原型作为私有项目 `simulink-workbench`（控制模型工作台（本地原型））进入 S4，承接这三张图件，不提供仓库链接。图件目录同步更名为 `public/shots/simulink-workbench/`。
 
 - [ ] **Step 1: 复制并转换图件**
 
@@ -2199,7 +2277,7 @@ Run:
 
 ```powershell
 $src = 'E:\code\个人开发项目\仿真助手\.impeccable\review'
-$dst = 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool'
+$dst = 'E:\code\个人开发项目\portfolio\public\shots\simulink-workbench'
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 Copy-Item "$src\final-work-desktop.png" "$dst\work.png"
 Copy-Item "$src\final-ai-desktop.png" "$dst\ai.png"
@@ -2210,15 +2288,18 @@ Copy-Item 'E:\code\个人开发项目\202603\fapiaoOCR\fapiao-ocr-architecture.v
 
 Expected: 4 个 PNG 落到 `public/shots/` 下。
 
-- [ ] **Step 2: 转 WebP 并压缩**
+- [ ] **Step 2: 核对图件体积**
 
-若本机有 ImageMagick：
+三张源图本来就都远小于 400KB（`final-work-desktop.png` 65KB、`final-ai-desktop.png` 46KB、架构图 dark 2048×1320 170KB），因此**不做 WebP 转换、不引入 sharp 等原生依赖**，直接用 PNG。
+
+Run:
 
 ```powershell
-magick 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.png' -quality 82 -resize 1600x 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.webp'
+Get-ChildItem 'E:\code\个人开发项目\portfolio\public\shots' -Recurse -File -Include *.png,*.jpg,*.webp |
+  Select-Object @{n='KB';e={[math]::Round($_.Length/1KB)}}, Name, DirectoryName
 ```
 
-若没有 ImageMagick，用 Node + `sharp`（一次性脚本）。若 `sharp` 也不可用，**保留 PNG 不转 WebP**，并在 `curated.ts` 中把 `src` 改为 `.png` —— 但必须先把 PNG 压到 1600px 以内以控制体积。两种路径都必须保证最终单个文件 < 400KB。
+Expected: 每个文件都小于 400KB。若某张超出，用系统的图片工具压到 1600px 宽后再放回（不改变文件名）。
 
 - [ ] **Step 3: 写 `public/favicon.svg`**
 
@@ -2229,30 +2310,38 @@ magick 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.png
 </svg>
 ```
 
-- [ ] **Step 4: 给 `simulink-tool` 补 shots**
+- [ ] **Step 4: 给私有项目 `simulink-workbench` 补 shots**
 
-在 `src/data/curated.ts` 的 `'simulink-tool'` 条目中加入：
+在 `src/data/curated.ts` 的 `standalone` 数组中 `'simulink-workbench'` 条目里加入：
 
 ```ts
     shots: [
       {
-        src: 'shots/simulink-tool/work.png',
-        alt: 'Simulink 文档驱动建模助手的建模工作台界面',
-        caption: '建模工作台：左侧模型库，中间结构预览，右侧参数编辑',
+        src: 'shots/simulink-workbench/work.png',
+        alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
+        caption:
+          '工作台：左侧导航，中间模型框图，右侧参数与连线编辑。本机原型，应用内显示为「仿真助手」。',
         width: 1440,
-        height: 900,
+        height: 1000,
       },
       {
-        src: 'shots/simulink-tool/ai.png',
-        alt: 'Simulink 助手的 AI 解析与生成面板',
-        caption: 'AI 解析结果先过结构与语义校验，再进入可编辑草稿',
+        src: 'shots/simulink-workbench/ai.png',
+        alt: 'AI 配置页：服务商、模型名称与 API Key 按账户保存',
+        caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
         width: 1440,
-        height: 900,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-workbench/library-mobile.png',
+        alt: '模块图册：常用 Simulink 模块与用法说明，可直接加入当前模型',
+        caption: '列出常用 Simulink 模块与用法说明，可直接加入当前模型',
+        width: 390,
+        height: 844,
       },
     ],
 ```
 
-并把 `invoice-ocr` 条目的 `shots[0].src` 改为实际生成的文件名（`shots/invoice-ocr/architecture.png` 或 `.webp`，以 Step 2 的结果为准）。
+并把 `invoice-ocr` 条目的 `shots[0].src` 改为 `shots/invoice-ocr/architecture.png`（Step 1 复制的文件名）。
 
 > 图件路径**不带前导斜杠**（写成 `shots/xxx.png` 而不是 `/shots/xxx.png`）。渲染时由 `assetUrl()` 拼上 Vite 的 `BASE_URL`，否则在 `/portfolio/` 子路径下会 404。
 

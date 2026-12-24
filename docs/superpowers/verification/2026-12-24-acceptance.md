@@ -80,7 +80,7 @@ all reachable
 
 > 计划原文 Step 4 写的是把 Pages 来源设为 `gh-pages` 分支，但同一份计划里的工作流 YAML 用的是 `deploy-pages@v4`（GitHub Actions 源），两者不能共存。实现按工作流 YAML 走 `build_type=workflow`，`gh-pages` 分支不再需要。
 
-### 线上核验结果
+### 线上核验结果（首次部署，run `51601223172`）
 
 | 项 | 结果 |
 |---|---|
@@ -90,43 +90,57 @@ all reachable
 | `/portfolio/favicon.svg` | 200 |
 | 4 张图件 `/portfolio/shots/**` | 全部 200，`image/png`，字节数与本地一致（173,862 / 66,412 / 46,792 / 42,677） |
 | 图件真实绘制 | 线上滚动到 S4 后，`invoice-ocr/architecture.png` 的 `naturalWidth = 2048`（已解码绘制），截图 `live-private-imaged.png` 可见 |
-
-## 8. 体积优化（Task 12 后续，用户裁定「先做体积优化」）
-
-| 改动 | 之前 | 之后 |
-|---|---|---|
-| 图件格式 | PNG × 4，合计 325 KB | **WebP q=0.78** × 4，合计 **153 KB**（↓53%） |
-| 首屏请求数 | HTML + CSS + JS = 3 次 | **1 次**（JS/CSS 内联进 HTML） |
-| `dist/index.html` | 0.62 KB | 209 KB（**gzip 69 KB**） |
-| 首屏总字节 | 69 KB（JS+CSS，gzip） | 69 KB（gzip，单请求） |
-| 图件字节 | 325 KB | 153 KB |
-
-实现要点：
-
-- 源 PNG 移到 `assets/shots-src/`（不进构建产物），`scripts/png-to-webp.mjs` 用无头浏览器 canvas 转码，**不引入 sharp 等原生依赖**；四张图逐张目视复核，架构图的小字与界面文字在 q=0.78 下仍清晰可读。
-- `scripts/inline-assets.mjs` 在 `vite build` 之后把 JS / CSS 内联进 `dist/index.html`，并删除已内联的产物文件；`</script` / `</style` 会转义，防止提前闭合标签。内联后 `dist/` 只剩 `index.html` + `favicon.svg` + 4 张 WebP。
-- 泄漏断言不受影响：`.html` 在扫描的文本扩展名里，内联后整份 bundle 都在 `index.html` 内，扫描覆盖范围反而变大。
-- 测试从 38 条增加到 **45 条**（新增 `scripts/sync-projects.test.mjs` 6 条、`scripts/inline-assets.test.mjs` 7 条）。
-
-优化后本地复核（真实浏览器 DOM）：Hero 正常、精选 8、私有 4、`#private a[href]` = 0、收录角标 32 / 上游链接 32、`architecture.webp` 的 `naturalWidth = 2048`、390 与 1440 视口横向溢出均为 0。
 | 渲染完整性 | 连续 3 次加载：**3/3 完整渲染**（`readyState=complete`，`#root` 有子节点，正文 7,550 字符） |
 | 精选项目 | `#featured h3` = **8** |
 | 私有项目 | `#private h3` = **4**，`#private a[href]` = **0**（无任何仓库链接） |
 | 禁用内容 | `maojiebc` / `马甲实战` 在正文中 0 命中 |
 
-### 已知问题：从本机网络访问 GitHub Pages 很慢（站点本身无问题）
+## 8. 体积优化（Task 12 后续，用户裁定「先做体积优化」）
+
+| 改动 | 之前 | 之后 |
+|---|---|---|
+| 图件格式 | PNG × 4，合计 **322 KiB**（329,743 B） | **WebP q=0.78** × 4，合计 **153 KiB**（156,246 B）（↓53%） |
+| 首屏阻塞请求数 | HTML + CSS + JS = 3 次 | **1 次**（JS/CSS 内联进 HTML；另有 1 个不阻塞渲染的 favicon 请求） |
+| `dist/index.html` | 0.62 KB | **209.6 kB**（**gzip 69.2 kB**） |
+| 首屏总字节 | 69 KB（JS+CSS，gzip） | 69 KB（gzip，单请求） |
+| 图件字节 | 322 KiB | 153 KiB |
+
+实现要点：
+
+- 源 PNG 移到 `assets/shots-src/`（不进构建产物），`scripts/png-to-webp.mjs` 用无头浏览器 canvas 转码，**不引入 sharp 等原生依赖**；四张图逐张目视复核，架构图的小字与界面文字在 q=0.78 下仍清晰可读。复审在独立副本上重跑该脚本，4 张产物的 SHA-256 与仓库版本**逐一相同**，可复现。
+- `scripts/inline-assets.mjs` 在 `vite build` 之后把 JS / CSS 内联进 `dist/index.html`，并删除已内联的产物文件；`</script` / `</style` 会转义，防止提前闭合标签。内联后 `dist/` 只剩 `index.html` + `favicon.svg` + 4 张 WebP。
+- 泄漏断言不受影响：`.html` 在扫描的文本扩展名里，内联后整份 bundle 都在 `index.html` 内，扫描覆盖范围反而变大。复审注入 `maojiebc` 与私有仓库 URL 做反向验证，两次都被断言拦下并 exit 1。
+- 测试从 **32** 条增加到 **45** 条（新增 `scripts/sync-projects.test.mjs` 6 条、`scripts/inline-assets.test.mjs` 7 条）。
+
+优化后本地复核（真实浏览器 DOM）：Hero 正常、精选 8、私有 4、`#private a[href]` = 0、收录角标 32 / 上游链接 32、`architecture.webp` 的 `naturalWidth = 2048`、390 与 1440 视口横向溢出均为 0。
+
+### 优化后线上复核（run `51607230332`）
+
+| 项 | 结果 |
+|---|---|
+| 首页 HTML | 200，200,157 B，**含内联 module 脚本与 `<style>`**，不再引用外链 `assets/` |
+| `/portfolio/favicon.svg` | 200 |
+| 4 张图件 `/portfolio/shots/**/*.webp` | 全部 200，`image/webp`，字节数与本地一致（68,174 / 34,616 / 27,542 / 25,914） |
+| 旧 PNG 路径 `/portfolio/shots/**/*.png` | 404（已由 WebP 取代） |
+| 渲染完整性 | 连续 2 次加载：**2/2 完整渲染**（`readyState=complete`，正文 7,550 字符） |
+| 精选 / 私有 | 精选 8；私有 4；`#private a[href]` = 0 |
+| 禁用内容 | `maojiebc` / `马甲实战` 0 命中 |
+| 图件绘制 | 线上滚动到 S4，`architecture.webp` 的 `naturalWidth = 2048`（截图 `live2-private.png` 可见） |
+
+## 9. 已知问题：从本机网络访问 GitHub Pages 很慢（站点本身无问题）
 
 核验过程中曾出现「线上白屏」，排查结论是**链路问题，不是站点缺陷**：
 
 - 本机 DNS 把 `escatial.github.io` 解析到 `198.18.0.73`（TUN 假 IP 代理），且系统代理为 `127.0.0.1:7890`。
 - 绕过假 IP 直连 GitHub Pages 的 4 个边缘 IP（185.199.108–111.153），**65 KB 的 JS 仍需 18.9–32.5 秒**（TLS 握手就要 1.3–3.4 秒），而 482 B 的 HTML 只需 2.3 秒。
-- 页面内 `fetch()` 实测四张图件均返回 200 且字节完整，但耗时 19.5 s（42 KB）/ 40.5 s（174 KB）/ 46.8 s（47 KB）/ 49.2 s（66 KB）。
+- 页面内 `fetch()` 实测四张图件均返回 200 且字节完整，但耗时 19.5 s（42 KB）/ 40.5 s（174 KB）/ 46.8 s（47 KB）/ 49.2 s（66 KB）；转成 WebP 后同一路径降为 5.8–29.0 s。
 - 页面在等待足够长时间后 3/3 完整渲染；同一 JS 在页面内 `fetch()` 立即拿到 200 与完整 65,489 B 响应体。
 - 即：**大响应体在当前网络路径上被拖到 20–50 秒**，浏览器在脚本下载完成前呈空白，超过 8 秒的探测窗口就会误判为「站点坏了」。
+- 优化后线上 HTML 单请求 209.6 kB（gzip 69.2 kB）耗时 26.6 s —— 瓶颈是链路吞吐（约 3 KB/s），不是请求次数，所以内联主要省下的是一次握手与往返。
 
 > **口径说明**：本次所有测速都经过本机 TUN 代理（DNS 假 IP + `127.0.0.1:7890`），`--resolve` 只绕过了 DNS、没有绕过 TUN 隧道，因此**不能**据此断言「所有国内访客都会这么慢」。能确定的是：从这台机器的网络路径访问 GitHub Pages，大响应体非常慢。
 
-对求职场景的影响：从当前网络路径打开，首屏可能需要 20 秒以上才出现内容。缓解方案与取舍见交付说明（可选：换国内静态托管/CDN，或把 JS 内联进 HTML 以减少一次串行请求，或把图件转 WebP 减小体积）。
+对求职场景的影响：从当前网络路径打开，首屏可能需要 20 秒以上才出现内容。已做体积优化（首屏 1 次请求 + 图件减半）；若仍嫌慢，剩下的选项是换国内静态托管/CDN —— 涉及账号与费用，需要单独决定。
 
 ## 附：截图与脚本位置
 

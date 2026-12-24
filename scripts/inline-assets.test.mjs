@@ -21,6 +21,12 @@ describe('resolveAsset', () => {
   it('非 assets 路径返回 null', () => {
     expect(resolveAsset('/portfolio/favicon.svg')).toBeNull()
   })
+
+  it('base 路径里也含 assets 时取最后一个 assets 目录', () => {
+    expect(resolveAsset('/assets-portfolio/assets/index-abc.js')).toMatch(
+      /assets[\\/]index-abc\.js$/,
+    )
+  })
 })
 
 describe('inlineAssets', () => {

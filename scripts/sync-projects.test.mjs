@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { listRepos, withParents, DataIntegrityError } from './sync-projects.mjs'
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { listRepos, withParents, main, DataIntegrityError } from './sync-projects.mjs'
 
 const repo = (name, over = {}) => ({
   name,
@@ -71,5 +74,54 @@ describe('withParents', () => {
     expect(() => withParents(repos, fakeGh([new Error('gh: Not Found (HTTP 404)')]))).toThrow(
       /broken-fork/,
     )
+  })
+})
+
+describe('main 的文件级保证', () => {
+  const withTempOut = (fn) => {
+    const dir = mkdtempSync(join(tmpdir(), 'sync-projects-test-'))
+    const out = join(dir, 'repos.generated.json')
+    const silence = { log: console.log, warn: console.warn, error: console.error }
+    console.log = () => {}
+    console.warn = () => {}
+    console.error = () => {}
+    try {
+      fn(out)
+    } finally {
+      Object.assign(console, silence)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  it('上游查询失败时不改写数据文件，并返回非 0', () => {
+    withTempOut((out) => {
+      writeFileSync(out, 'ORIGINAL', 'utf8')
+      const gh = fakeGh([[repo('fork-a', { fork: true })], new Error('gh: boom')])
+      const code = main({ fetchJson: gh, out })
+      expect(code).toBe(1)
+      expect(readFileSync(out, 'utf8')).toBe('ORIGINAL')
+    })
+  })
+
+  it('接口返回非数组时不改写数据文件，并返回非 0', () => {
+    withTempOut((out) => {
+      writeFileSync(out, 'ORIGINAL', 'utf8')
+      const gh = fakeGh([{ message: 'rate limited' }])
+      const code = main({ fetchJson: gh, out })
+      expect(code).toBe(1)
+      expect(readFileSync(out, 'utf8')).toBe('ORIGINAL')
+    })
+  })
+
+  it('成功时把分页拉到的全部仓库写入数据文件', () => {
+    withTempOut((out) => {
+      const page1 = Array.from({ length: 100 }, (_, i) => repo(`r${i}`))
+      const page2 = [repo('last')]
+      const gh = fakeGh([page1, page2])
+      const code = main({ fetchJson: gh, out })
+      expect(code).toBe(0)
+      const written = JSON.parse(readFileSync(out, 'utf8'))
+      expect(written).toHaveLength(101)
+    })
   })
 })

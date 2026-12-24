@@ -1378,6 +1378,10 @@ export function Reveal({
       setShown(true)
       return
     }
+    if (typeof IntersectionObserver === 'undefined') {
+      setShown(true)
+      return
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -1396,7 +1400,9 @@ export function Reveal({
   return (
     <div
       ref={ref}
-      style={shown ? undefined : { transitionDelay: `${delay}ms` }}
+      // transition-delay 必须留在「变化后」的样式里：CSS 过渡的时序参数取自 after-change style，
+      // 若在翻转 shown 的同一次提交里把 delay 移除，本次淡入会拿到 delay:0，阶梯入场失效。
+      style={{ transitionDelay: `${delay}ms` }}
       className={
         shown
           ? 'opacity-100 translate-y-0 transition-all duration-500 ease-out'
@@ -1408,6 +1414,10 @@ export function Reveal({
   )
 }
 ```
+
+> **审查修正 3（Task 5 修复轮）**：`delay` 原本写成 `style={shown ? undefined : { transitionDelay: ... }}`，实测为无效 —— 过渡的时序参数取自 after-change style，翻转 `shown` 的同一次提交正好把 delay 移除，淡入拿到 delay:0。改为无条件保留 `transitionDelay`。
+>
+> **审查修正 4（Task 5 修复轮）**：补 `typeof IntersectionObserver === 'undefined'` 兜底。`src/App.tsx` 没有错误边界，一旦构造 `IntersectionObserver` 抛错，React 18 会卸载整棵组件树，访客看到的是空白页而不是降级内容。
 
 - [ ] **Step 4: 写 `src/components/ProjectCard.tsx`**
 
@@ -1442,33 +1452,53 @@ export function ProjectCard({ project }: { project: Project }) {
         ) : null}
         {updated ? <span className="font-mono">{updated}</span> : null}
       </div>
-      {isFork && project.upstream ? (
-        <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
-          上游 {project.upstream}
-        </p>
-      ) : null}
     </>
   )
 
+  const upstreamRow =
+    isFork && project.upstream ? (
+      <p className="mt-3 truncate font-mono text-[11px] text-muted/70">
+        上游{' '}
+        <a
+          href={`https://github.com/${project.upstream}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="underline decoration-line underline-offset-2 hover:text-accent"
+        >
+          {project.upstream}
+        </a>
+      </p>
+    ) : null
+
   if (!url) {
-    return <div className="card block">{body}</div>
+    return (
+      <div className="card block">
+        {body}
+        {upstreamRow}
+      </div>
+    )
   }
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="card group block focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      {body}
-      <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
-        查看仓库 <ArrowUpRight className="h-3 w-3" />
-      </span>
-    </a>
+    <div className="card group block">
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="block focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        {body}
+        <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100">
+          查看仓库 <ArrowUpRight className="h-3 w-3" />
+        </span>
+      </a>
+      {upstreamRow}
+    </div>
   )
 }
 ```
+
+> **审查修正 5（Task 5 修复轮）**：全局约束要求 fork 卡片同时渲染「收录」角标**和上游 `owner/repo` 链接**。原实现只把上游渲染成纯文本；而把 `<a>` 直接嵌进卡片外层 `<a>` 又是非法 HTML。改为：卡片外层是 `<div>`，仓库链接与上游链接各自独立；上游行放在仓库 `<a>` 之外。
 
 - [ ] **Step 5: 写 `src/components/FeaturedProject.tsx`**
 
@@ -1483,7 +1513,7 @@ export function FeaturedProject({ project, index }: { project: Project; index: n
   const flip = index % 2 === 1
 
   return (
-    <article className="grid gap-8 border-t border-line py-14 first:border-t-0 lg:grid-cols-12 lg:gap-12">
+    <article className="grid gap-8 border-t border-line py-14 lg:grid-cols-12 lg:gap-12">
       <div className={`lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
         <p className="eyebrow">
           {String(index + 1).padStart(2, '0')} / {project.category}

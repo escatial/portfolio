@@ -14,7 +14,7 @@ export function Archive() {
       id="archive"
       eyebrow="项目归档"
       title="其余全部仓库"
-      lead="包括早期项目、学习笔记与外部项目的收录整理。收录的仓库来自他人开源项目，卡片上标注了上游原作者。"
+      lead="包括早期自建项目与外部开源项目的收录整理。收录的仓库来自他人开源项目，卡片上标注了上游原作者。"
     >
       <h3 className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
         原创与实践 · {originals.length}

@@ -357,7 +357,6 @@ git commit -m "feat: 初始化 Vite + React + Tailwind 脚手架与设计基座"
     "langchain-v0.3",
     "Paper-reproduction",
     "mathtool",
-    "OpenCV",
     "mathematics-modeling",
     "NLP-Hands-on-learning",
     "data_analysis",
@@ -523,12 +522,20 @@ describe('scanText', () => {
   })
 
   it('私有仓库名出现在正文也算命中', () => {
-    expect(scanText('这个仓库叫 fapiaoOCR', config)).toContain('hiddenName: fapiaoOCR')
+    const hits = scanText('这个仓库叫 workTool', config)
+    expect(hits).toContain('hiddenName: workTool')
+  })
+
+  it('private-showcase 的项目名允许出现，只拦 URL', () => {
+    // 发票 OCR / Excel 绘图插件 / 教案助手要在页面上介绍，不能被名字拦掉
+    expect(scanText('发票 OCR（fapiaoOCR 项目）是可以展示的', config)).toEqual([])
   })
 })
 ```
 
-> 注意：`fapiaoOCR` 既在 `hiddenNames` 也在 `privateRepoNames` 中——`hiddenNames` 覆盖"任何位置出现"，`privateRepoNames` 覆盖"URL 形式"。测试中 `workTool` 同理。
+> **预检修正 1**：本用例原写作「私有仓库名出现在正文也算命中」并期望 `hiddenName: fapiaoOCR`，但 `fapiaoOCR` 是 `private-showcase` 项目，名字必须能出现在页面上 —— 期望值写反了，会让测试必然失败。已改为用 `workTool`（真正需要隐藏的名字）验证，并把「showcase 名字允许出现」单独固化为一条用例。
+>
+> **预检修正 2**：`config/forbidden.json` 的 `hiddenNames` 原本包含 `OpenCV`，但发票 OCR 的技术栈文案里就要写「OpenCV 图像处理」—— 断言会在构建时误判失败。已把 `OpenCV` 从 `hiddenNames` 移出，只保留在 `privateRepoNames`（拦 URL 形式）。`hiddenNames` 只放既敏感、又不可能作为技术名词出现在页面上的字符串。
 
 - [ ] **Step 4: 跑测试确认通过**
 
@@ -1192,7 +1199,7 @@ export const standalone: Project[] = [
     privateNote: '私有项目 · 可私下演示',
     shots: [
       {
-        src: 'shots/invoice-ocr/architecture.webp',
+        src: 'shots/invoice-ocr/architecture.png',
         alt: '发票 OCR 系统架构图',
         caption: '后端服务、图像管线与前端校对三层结构',
         width: 2048,
@@ -2210,15 +2217,18 @@ Copy-Item 'E:\code\个人开发项目\202603\fapiaoOCR\fapiao-ocr-architecture.v
 
 Expected: 4 个 PNG 落到 `public/shots/` 下。
 
-- [ ] **Step 2: 转 WebP 并压缩**
+- [ ] **Step 2: 核对图件体积**
 
-若本机有 ImageMagick：
+三张源图本来就都远小于 400KB（`final-work-desktop.png` 65KB、`final-ai-desktop.png` 46KB、架构图 dark 2048×1320 170KB），因此**不做 WebP 转换、不引入 sharp 等原生依赖**，直接用 PNG。
+
+Run:
 
 ```powershell
-magick 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.png' -quality 82 -resize 1600x 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.webp'
+Get-ChildItem 'E:\code\个人开发项目\portfolio\public\shots' -Recurse -File -Include *.png,*.jpg,*.webp |
+  Select-Object @{n='KB';e={[math]::Round($_.Length/1KB)}}, Name, DirectoryName
 ```
 
-若没有 ImageMagick，用 Node + `sharp`（一次性脚本）。若 `sharp` 也不可用，**保留 PNG 不转 WebP**，并在 `curated.ts` 中把 `src` 改为 `.png` —— 但必须先把 PNG 压到 1600px 以内以控制体积。两种路径都必须保证最终单个文件 < 400KB。
+Expected: 每个文件都小于 400KB。若某张超出，用系统的图片工具压到 1600px 宽后再放回（不改变文件名）。
 
 - [ ] **Step 3: 写 `public/favicon.svg`**
 
@@ -2252,7 +2262,7 @@ magick 'E:\code\个人开发项目\portfolio\public\shots\simulink-tool\work.png
     ],
 ```
 
-并把 `invoice-ocr` 条目的 `shots[0].src` 改为实际生成的文件名（`shots/invoice-ocr/architecture.png` 或 `.webp`，以 Step 2 的结果为准）。
+并把 `invoice-ocr` 条目的 `shots[0].src` 改为 `shots/invoice-ocr/architecture.png`（Step 1 复制的文件名）。
 
 > 图件路径**不带前导斜杠**（写成 `shots/xxx.png` 而不是 `/shots/xxx.png`）。渲染时由 `assetUrl()` 拼上 Vite 的 `BASE_URL`，否则在 `/portfolio/` 子路径下会 404。
 

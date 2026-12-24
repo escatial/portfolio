@@ -38,7 +38,7 @@ export function mergeProjects(
       slug: ov?.slug ?? repo.name,
       name: ov?.name ?? repo.name,
       repo: `escatial/${repo.name}`,
-      upstream: repo.fork ? repo.parent_full_name ?? undefined : undefined,
+      upstream: tier === 'fork' ? repo.parent_full_name ?? undefined : undefined,
       tier,
       tagline,
       category,
@@ -81,7 +81,7 @@ export function assetUrl(path: string): string {
 
 export function featuredProjects(all: Project[]): Project[] {
   return all
-    .filter((p) => p.featured)
+    .filter((p) => p.featured && p.tier !== 'private-showcase')
     .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
 }
 

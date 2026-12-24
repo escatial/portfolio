@@ -151,7 +151,7 @@ export const overrides: Record<string, CuratedEntry> = {
   },
 }
 
-/** 归档区其余公开原创仓库的一句话（README 为空或仅为脚手架，按真实目录结构撰写） */
+/** 归档区其余公开仓库的一句话（README 为空或仅为脚手架，按真实目录结构撰写） */
 export const archiveTaglines: Record<string, string> = {
   'Questionnaire-Generator': 'Vue 3 + Element Plus 问卷结果生成器，直接读写 Excel 并渲染统计结果',
   'Medical-Q-A': '医疗问答 RAG Agent：向量检索 + 知识库工具 + 智能体服务分层实现',
@@ -166,6 +166,8 @@ export const archiveTaglines: Record<string, string> = {
   ClawCNKI: '知网摘要爬虫：高级检索、验证码自动识别、断点续传与失败补抓',
   netshop: '网商店铺前端页面',
   'Scammer-s-Tavern': '原生 HTML/CSS/JS 单文件浏览器游戏，含五种骗术玩法与 AI 对手',
+  'Solomon_dataset': 'Solomon 车辆路径问题（VRPTW）基准算例数据集',
+  'VRPTW-ALNS_solomon_dataset': '带时间窗车辆路径问题的大邻域搜索（ALNS）实现与 Solomon 算例',
 }
 
 /** 私有 showcase 项目：不在 GitHub 公开列表中，完全由本文件定义，不带 repo 字段 */

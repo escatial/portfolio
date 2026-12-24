@@ -73,6 +73,16 @@ describe('mergeProjects', () => {
     const r = mergeProjects([meta({ description: null })], { demo: { category: '爬虫' } }, [])
     expect(r[0].tagline).toBe('数据采集与爬虫')
   })
+
+  it('curated 指定 fork tier 时上游跟随 tier 而非 repo.fork', () => {
+    const r = mergeProjects(
+      [meta({ name: 'demo', fork: false, parent_full_name: 'upstream/thing' })],
+      { demo: { tier: 'fork' } },
+      [],
+    )
+    expect(r[0].tier).toBe('fork')
+    expect(r[0].upstream).toBe('upstream/thing')
+  })
 })
 
 describe('repoUrl', () => {
@@ -115,5 +125,10 @@ describe('featuredProjects 与 archiveProjects', () => {
     const arch = archiveProjects(r)
     expect(arch.originals).toHaveLength(0)
     expect(arch.forks).toHaveLength(0)
+  })
+
+  it('私有 showcase 即使 featured 为真也不进精选列表', () => {
+    const r = mergeProjects([], {}, [standalone({ featured: true, featuredOrder: 1 })])
+    expect(featuredProjects(r)).toHaveLength(0)
   })
 })

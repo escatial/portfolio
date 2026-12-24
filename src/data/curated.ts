@@ -38,6 +38,29 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['Node.js', 'TypeScript', 'LLM API 适配', 'SSH 隧道', 'Schema 校验', 'MATLAB 脚本生成'],
     result: '机械工程背景与 AI 工程能力的交叉点：把行业建模经验做成可被 AI 调用的标准动作',
+    shots: [
+      {
+        src: 'shots/simulink-tool/work.png',
+        alt: 'Simulink 文档驱动建模助手的建模工作台界面',
+        caption: '建模工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
+        width: 1440,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-tool/ai.png',
+        alt: 'Simulink 助手的 AI 配置界面',
+        caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
+        width: 1440,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-tool/library-mobile.png',
+        alt: 'Simulink 助手的模块图册移动端界面',
+        caption: '模块图册：列出常用 Simulink 模块与用法说明，可直接加入当前模型',
+        width: 390,
+        height: 844,
+      },
+    ],
   },
   'Prompt-Plugin': {
     slug: 'prompt-plugin',

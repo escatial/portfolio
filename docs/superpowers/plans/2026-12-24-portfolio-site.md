@@ -1650,7 +1650,7 @@ export const hero = {
   secondaryCta: { label: '联系我', href: '#contact' },
   stack: [
     'Python', 'FastAPI', 'Vue 3', 'React', 'TypeScript', 'Node.js',
-    'Flask', 'SQLAlchemy', 'PostgreSQL', 'SQLite', 'Tailwind CSS', 'Chrome MV3',
+    'Flask', 'SQLAlchemy', 'SQLite', 'MySQL', 'Tailwind CSS', 'Chrome MV3',
   ],
 }
 
@@ -1670,7 +1670,7 @@ export const capabilities = {
     {
       title: '浏览器扩展与桌面端',
       body: '把能力送到用户手边：Chrome 扩展、Excel 插件、PyInstaller 桌面程序，全部打包成可安装产物。',
-      tags: ['Chrome MV3', 'Excel xlam', 'PyInstaller', '.NET WPF'],
+      tags: ['Chrome MV3', 'Excel xlam', 'PyInstaller', 'WPF'],
     },
     {
       title: '数据管道与检索',

@@ -27,40 +27,18 @@ export const overrides: Record<string, CuratedEntry> = {
     category: '工程工具',
     featured: true,
     featuredOrder: 2,
-    tagline: '用中文描述或工作台原型，生成可编辑的 Simulink 原生模型与 MATLAB 脚本',
+    tagline: '把需求文档变成可追溯的 Simulink 建模方案，而不是一张不能复现的图',
     problem:
-      'Simulink 建模门槛高，工程师的经验大量沉淀在"怎么搭"而不是"画什么"里。新人拿到需求只能从空白模型开始试错，老手的建模路径无法被复用。',
+      '工程师拿到一份需求文档后，真正花时间的是从文字里还原出模块、参数与连线关系。这件事要么靠资深工程师手工整理，要么就只能靠画图。',
     solution: [
-      '输入中文描述或工作台原型，检索并编辑候选模型，再生成 SVG 巡线图与 MATLAB 脚本',
-      '模型结构通过固定映射生成 Simulink 原生块，而不是画一张不痛快的示意图',
-      'LLM 返回先过 Schema 结构校验、再过语义校验，才进入可编辑草稿；不合格结果不会污染模型',
-      '浏览器与服务端分离，浏览器和服务端都不执行 MATLAB，避免把执行风险带进建模流程',
+      'DOCX / PDF / Markdown 需求文档解析为结构化建模方案；MinerU 适配器不可用时回退到本地文本解析',
+      '输出模块清单、参数表、连线表、结构图，以及 Markdown / JSON / CSV 方案包',
+      '所有自动抽取内容都保留证据 ID 与待确认项，服务端校验 JSON Schema、证据 ID、参数状态与连接关系',
+      'LLM 只负责从论文证据生成候选数学模型与仿真方案，不直接生成最终图形；未配置 LLM 时退回本地规则抽取并明确标注需人工复核',
     ],
-    stack: ['Node.js', 'TypeScript', 'LLM API 适配', 'SSH 隧道', 'Schema 校验', 'MATLAB 脚本生成'],
-    result: '机械工程背景与 AI 工程能力的交叉点：把行业建模经验做成可被 AI 调用的标准动作',
-    shots: [
-      {
-        src: 'shots/simulink-tool/work.png',
-        alt: 'Simulink 文档驱动建模助手的建模工作台界面',
-        caption: '建模工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
-        width: 1440,
-        height: 1000,
-      },
-      {
-        src: 'shots/simulink-tool/ai.png',
-        alt: 'Simulink 助手的 AI 配置界面',
-        caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
-        width: 1440,
-        height: 1000,
-      },
-      {
-        src: 'shots/simulink-tool/library-mobile.png',
-        alt: 'Simulink 助手的模块图册移动端界面',
-        caption: '模块图册：列出常用 Simulink 模块与用法说明，可直接加入当前模型',
-        width: 390,
-        height: 844,
-      },
-    ],
+    stack: ['React', 'TypeScript', 'Vite', 'FastAPI', 'SQLAlchemy', 'SQLite', 'MinerU', 'OpenAI 兼容接口', 'pytest'],
+    result:
+      '首版不生成 .slx、不启动 MATLAB、不运行仿真——先把方案与证据做对；另附 PRD、系统设计与可行性分析三份需求文档',
   },
   'Prompt-Plugin': {
     slug: 'prompt-plugin',
@@ -257,6 +235,48 @@ export const standalone: Project[] = [
     stack: ['FastAPI', 'Vue 3', 'TypeScript'],
     result: '把重复劳动交给机器，把教学判断留给老师',
     privateNote: '私有项目 · 可私下演示',
+  },
+  {
+    slug: 'simulink-workbench',
+    name: '控制模型工作台（本地原型）',
+    tier: 'private-showcase',
+    category: '工程工具',
+    tagline: '用工作台原型或中文描述直接搭 Simulink 模型——本地原型，未开源',
+    featured: false,
+    problem:
+      'Simulink 建模门槛高，工程师的经验沉淀在「怎么搭」而不是「画什么」里，新人拿到需求只能从空白模型开始试错。',
+    solution: [
+      '输入传递函数或中文描述，检索并编辑候选模型，实时预览模型框图与参数',
+      '生成 SVG 巡线图与 MATLAB 脚本，模型结构通过固定映射生成 Simulink 原生块',
+      '浏览器与服务端都不执行 MATLAB，建模过程没有执行风险',
+      '工作区、模型历史与模块图册全部留在本机浏览器，模型可复用到新项目',
+    ],
+    stack: ['Node.js', 'TypeScript', 'SSH 隧道', '结构化输出校验', 'MATLAB 脚本生成'],
+    result: '本地运行的单机型工作台原型，首版面向团队内部使用，尚未开源',
+    privateNote: '私有项目 · 可私下演示',
+    shots: [
+      {
+        src: 'shots/simulink-workbench/work.png',
+        alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
+        caption: '工作台：左侧导航，中间模型框图，右侧参数与连线编辑',
+        width: 1440,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-workbench/ai.png',
+        alt: 'AI 配置页：服务商、模型名称与 API Key 按账户保存',
+        caption: 'AI 服务商、模型名称与 API Key 按账户保存，保存后不再明文显示',
+        width: 1440,
+        height: 1000,
+      },
+      {
+        src: 'shots/simulink-workbench/library-mobile.png',
+        alt: '模块图册：常用 Simulink 模块与用法说明，可直接加入当前模型',
+        caption: '列出常用 Simulink 模块与用法说明，可直接加入当前模型',
+        width: 390,
+        height: 844,
+      },
+    ],
   },
 ]
 

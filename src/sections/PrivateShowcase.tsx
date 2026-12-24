@@ -12,7 +12,7 @@ export function PrivateShowcase() {
       id="private"
       eyebrow="私有项目"
       title="仓库未公开，但东西是真的"
-      lead="下面三个项目代码没有开源，内容属实。它们反映的是我实际交付过的形态——服务、桌面程序、Excel 插件。演示与细节可以私下提供。"
+      lead="下面四个项目代码没有开源，内容属实。它们反映的是我实际交付过的形态——本地原型、服务、桌面程序、Excel 插件。演示与细节可以私下提供。"
     >
       <div className="grid gap-4 lg:grid-cols-3">
         {list.map((p, i) => (

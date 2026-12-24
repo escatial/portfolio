@@ -545,7 +545,7 @@ Run:
 & 'C:\Program Files\nodejs\npm.cmd' test
 ```
 
-Expected: `scripts/assert-no-private.test.mjs` 的 6 个用例全部 passed。若 `assert-no-private.mjs` 被当作脚本误执行导致退出，先修 `main()` 的入口判定（用 `pathToFileURL`）。
+Expected: `scripts/assert-no-private.test.mjs` 的 7 个用例全部 passed。若 `assert-no-private.mjs` 被当作脚本误执行导致退出，先修 `main()` 的入口判定（用 `pathToFileURL`）。
 
 - [ ] **Step 5: 验证构建 + 断言联动**
 
@@ -1265,9 +1265,11 @@ Run:
 & 'C:\Program Files\nodejs\npm.cmd' run typecheck
 ```
 
-Expected: 测试共 17 个用例全部 passed（Task 2 的 6 个 + 本任务的 11 个）；typecheck 无错误。
+Expected: 测试共 19 个用例全部 passed（Task 2 的 7 个 + 本任务的 12 个）；typecheck 无错误。
 
-> 本任务的 11 个用例分布：`mergeProjects` 6 个、`repoUrl` 2 个、`featuredProjects 与 archiveProjects` 3 个。
+> 本任务的 12 个用例分布：`mergeProjects` 7 个、`repoUrl` 2 个、`featuredProjects 与 archiveProjects` 3 个。
+>
+> **计划缺陷（实现时已修正）**：本任务的 `curated.ts` 代码块里，`excel-draw-plugin` 与 `lesson-plan-assistant` 两条 standalone 漏了必填字段 `featured`，会导致 `tsc` 报 TS2741。实现时按同文件第一条 standalone 的写法补上 `featured: false`，未改动任何文案。
 
 - [ ] **Step 7: 提交**
 

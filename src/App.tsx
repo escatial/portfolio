@@ -1,6 +1,6 @@
 import { Hero } from './sections/Hero'
-import { Capabilities } from './sections/Capabilities'
 import { Featured } from './sections/Featured'
+import { Capabilities } from './sections/Capabilities'
 import { PrivateShowcase } from './sections/PrivateShowcase'
 import { Archive } from './sections/Archive'
 import { Learning } from './sections/Learning'
@@ -11,8 +11,8 @@ export default function App() {
   return (
     <main>
       <Hero />
-      <Capabilities />
       <Featured />
+      <Capabilities />
       <PrivateShowcase />
       <Archive />
       <Learning />

@@ -1,5 +1,20 @@
 import { ArrowRight } from 'lucide-react'
 import { hero } from '../content/site'
+import { projects } from '../data/projects'
+
+/** Hero 里的数字全部来自仓库真实数据，不写死 */
+function stats() {
+  const originals = projects.filter((p) => p.tier === 'original').length
+  const forks = projects.filter((p) => p.tier === 'fork').length
+  const featured = projects.filter((p) => p.featured && p.tier !== 'private-showcase').length
+  const shots = projects.reduce((n, p) => n + (p.shots?.length ?? 0), 0)
+  return [
+    { value: String(originals), label: '个公开原创仓库' },
+    { value: String(featured), label: '个精选项目' },
+    { value: String(shots), label: '张真实运行截图' },
+    { value: String(forks), label: '个第三方项目收录' },
+  ]
+}
 
 export function Hero() {
   return (
@@ -22,7 +37,16 @@ export function Hero() {
         </a>
       </div>
 
-      <ul className="mt-12 flex flex-wrap gap-2">
+      <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
+        {stats().map((s) => (
+          <div key={s.label}>
+            <dt className="font-mono text-2xl font-semibold text-white sm:text-3xl">{s.value}</dt>
+            <dd className="mt-1 text-xs leading-relaxed text-muted">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul className="mt-8 flex flex-wrap gap-2">
         {hero.stack.map((s) => (
           <li
             key={s}

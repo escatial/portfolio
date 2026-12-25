@@ -20,6 +20,23 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['FastAPI', 'SQLAlchemy', 'SQLite', 'Vue 3', 'TypeScript', 'Element Plus', 'Vite', 'SSE', 'pytest'],
     result: '后端 846 个 pytest 用例；交付事故后建立的保障层，逐条对住锚点泄漏、章节乱序、整章缺失、质检报告未送达四类真实缺陷',
+    shots: [
+      {
+        src: 'shots/literature/writing.webp',
+        alt: '文献综述编辑部的写作界面：研究主题输入、文献池统计与三步流程指引',
+        caption:
+          '综述写作入口：给出研究主题与写作要求，流程固定为「划分主题 → 确认主题 → 开始写作」，文献池实时显示待写数量',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: 'shots/literature/pool.webp',
+        alt: '文献池：126 条中文文献的列表，含标题、引文、刊名、年份与来源标识',
+        caption: '文献池逐条管理：标题、引文、刊名、年份与来源标识都在同一条里',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   'simulink-tool': {
     slug: 'simulink-tool',
@@ -39,6 +56,24 @@ export const overrides: Record<string, CuratedEntry> = {
     stack: ['React', 'TypeScript', 'Vite', 'FastAPI', 'SQLAlchemy', 'SQLite', 'MinerU', 'OpenAI 兼容接口', 'pytest'],
     result:
       '首版不生成 .slx、不启动 MATLAB、不运行仿真——先把方案与证据做对；另附 PRD、系统设计与可行性分析三份需求文档',
+    shots: [
+      {
+        src: 'shots/simulink-tool/model.webp',
+        alt: 'Simulink 建模助手的模型方案页：左侧基本信息与方程，中间模块清单，右侧结构预览画布上画出抽取到的模块',
+        caption:
+          '上传一份需求文档后自动解析：左侧是基本信息与方程，中间是模块清单，右侧结构预览直接画出抽到的模块',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: 'shots/simulink-tool/check.webp',
+        alt: '模型方案页下半部分：模块清单表格与右侧仿真配置建议',
+        caption:
+          '模块清单带证据条数；仿真配置建议（Start/Stop Time、采样时间、求解器）直接从文档里解析出来',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   'Prompt-Plugin': {
     slug: 'prompt-plugin',
@@ -57,6 +92,22 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['TypeScript', 'Chrome Manifest V3', 'FastAPI', 'MySQL', 'Markdown'],
     result: '离线可用 + 在线同步的双模设计，后端故障不阻断日常使用',
+    shots: [
+      {
+        src: 'shots/prompt-plugin/sidebar.webp',
+        alt: 'Prompt Sidebar 侧边栏：22 条提示词按分类与标签展示，带搜索与收藏',
+        caption: 'Chrome 侧边栏里的提示词库：分类、标签、全文检索，条目可一键注入当前输入框',
+        width: 380,
+        height: 900,
+      },
+      {
+        src: 'shots/prompt-plugin/search.webp',
+        alt: 'Prompt Sidebar 搜索态：输入关键词后列表从 22 条过滤为 3 条匹配结果',
+        caption: '全文检索：输入关键词后即时过滤，计数同步收敛',
+        width: 380,
+        height: 900,
+      },
+    ],
   },
   DocParsing: {
     slug: 'doc-parsing',
@@ -75,6 +126,16 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind', 'React Query', 'MinerU API', 'KaTeX'],
     result: '公式保留 LaTeX 原文不转 OMML，便于用户自行粘贴进 MathType；批量单文件均支持，五段进度可视化',
+    shots: [
+      {
+        src: 'shots/doc-parsing/upload.webp',
+        alt: 'MinerU DocParser 的上传与解析选项界面：拖拽上传区、模型版本 vlm / pipeline 选择与 OCR、公式识别、表格识别开关',
+        caption:
+          '上传即解析：支持单文件与批量（最多 10 个），模型版本可选 vlm / pipeline，OCR、公式识别、表格识别逐项开关',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   'core-journal': {
     slug: 'core-journal',
@@ -93,6 +154,22 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['Flask', 'flask-restful', 'SQLAlchemy', 'SQLite', 'Vue 3', 'TypeScript', 'Tailwind'],
     result: '已带 deployment 目录部署上线；名单可从 xlsx 提取为静态资源，前端直接加载',
+    shots: [
+      {
+        src: 'shots/core-journal/main.webp',
+        alt: '核心期刊检测界面：左侧粘贴文献，右侧给出文献类型、核心状态与信息缺失三类统计',
+        caption: '批量核查参考文献：左侧贴文献，右侧给出文献类型 / 核心状态 / 信息缺失的分类统计',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: 'shots/core-journal/result.webp',
+        alt: '核查结果详情：逐条给出识别期刊、是否核心、来源名单与置信度',
+        caption: '结果逐条可追溯：识别到的期刊、是否核心、来源名单（CSCS / 北大核心）与置信度',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   'point_drad': {
     slug: 'point-draw',
@@ -111,6 +188,22 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['Vue 3', 'Vite', 'Tailwind CSS'],
     result: '纯静态前端，无需后端、数据库与 Docker，已部署为独立工具页并配好 Nginx 路径',
+    shots: [
+      {
+        src: 'shots/point-draw/chart.webp',
+        alt: 'Point Draw 的坐标画布：三条不同颜色的曲线、左上角坐标轴范围设置与右侧线条管理',
+        caption: '画布上点击加点，按共享 X 区间批量生成连续点；多色曲线并排对比',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: 'shots/point-draw/table.webp',
+        alt: '所有线条坐标点的合并坐标表：序号、X 与各线条的 Y 值',
+        caption: '所有线条自动汇总成一张表（序号 | X | 各线条 Y），可直接导出 CSV / XLSX',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   skills: {
     slug: 'agent-skills',
@@ -145,6 +238,15 @@ export const overrides: Record<string, CuratedEntry> = {
     ],
     stack: ['原生 HTML / CSS / JavaScript', 'localStorage', '单文件部署'],
     result: '已上线独立站点，README 首图即交互式页面预览',
+    shots: [
+      {
+        src: 'shots/ai-learning-playbook/main.webp',
+        alt: 'AI 学习法交互式手册首屏：学习阶梯 L1–L5 自评与 7 个方法入口',
+        caption: '已上线的单文件网页：阶梯自评、提示词一键复制、自测题即时判分、打卡进度存本机',
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   /** 本站自身的仓库，不在页面上出现 */
   portfolio: {
@@ -195,8 +297,8 @@ export const standalone: Project[] = [
         src: 'shots/invoice-ocr/architecture.webp',
         alt: '发票 OCR 系统架构图',
         caption: '后端服务、图像管线与前端校对三层结构',
-        width: 2048,
-        height: 1320,
+        width: 1280,
+        height: 825,
       },
     ],
   },
@@ -260,8 +362,8 @@ export const standalone: Project[] = [
         alt: '控制模型工作台的建模界面：左侧导航，中间模型框图，右侧参数与连线编辑',
         caption:
           '工作台：左侧导航，中间模型框图，右侧参数与连线编辑。本机原型，应用内显示为「仿真助手」。',
-        width: 1440,
-        height: 1000,
+        width: 1280,
+        height: 889,
       },
       {
         src: 'shots/simulink-workbench/ai.webp',

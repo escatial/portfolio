@@ -11,13 +11,16 @@ export function Capabilities() {
       title="四条主线，同一种做法"
       lead={capabilities.lead}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {capabilities.items.map((item, i) => (
           <Reveal key={item.title} delay={i * 60}>
-            <div className="card h-full">
-              <h3 className="text-lg font-medium text-white">{item.title}</h3>
+            <div className="h-full">
+              <p className="font-mono text-xs text-accent/80">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <h3 className="mt-3 text-base font-medium leading-snug text-white">{item.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">{item.body}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-1.5">
                 {item.tags.map((t) => (
                   <Tag key={t}>{t}</Tag>
                 ))}

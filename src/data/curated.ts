@@ -36,6 +36,13 @@ export const overrides: Record<string, CuratedEntry> = {
         width: 1440,
         height: 900,
       },
+      {
+        src: 'shots/literature/search.webp',
+        alt: '统一检索页：知网、OpenAlex、PubMed 三库分别显示检索式、进度与结果数',
+        caption: '中英文三库分别检索、分别显示进度，检索记录留痕可回看',
+        width: 1440,
+        height: 900,
+      },
     ],
   },
   'simulink-tool': {
@@ -166,6 +173,13 @@ export const overrides: Record<string, CuratedEntry> = {
         src: 'shots/core-journal/result.webp',
         alt: '核查结果详情：逐条给出识别期刊、是否核心、来源名单与置信度',
         caption: '结果逐条可追溯：识别到的期刊、是否核心、来源名单（CSCS / 北大核心）与置信度',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: 'shots/core-journal/manage.webp',
+        alt: '核心期刊数据库管理弹窗：刊名、来源类别、是否核心，可编辑与删除',
+        caption: '名单本身也在库里：刊名、来源类别、是否核心都能编辑，也能从 xlsx 批量导入',
         width: 1440,
         height: 900,
       },

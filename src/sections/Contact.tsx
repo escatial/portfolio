@@ -6,29 +6,30 @@ export function Contact() {
   return (
     <Section
       id="contact"
+      index="07 / 07"
       eyebrow="联系方式"
       title="聊聊你的问题"
       lead={contact.lead}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="border-t border-line">
         {contact.items.map((item) => (
           <a
             key={item.label}
             href={item.href}
             target={item.href.startsWith('http') ? '_blank' : undefined}
             rel={item.href.startsWith('http') ? 'noreferrer noopener' : undefined}
-            className="card group flex items-center justify-between"
+            className="group flex items-center justify-between gap-6 border-b border-line py-6 transition-colors duration-200 hover:bg-white/[0.02]"
           >
-            <span>
-              <span className="block font-mono text-xs uppercase tracking-[0.15em] text-muted">
+            <span className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-8">
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent/80">
                 {item.label}
               </span>
-              <span className="mt-2 block text-base text-white">{item.value}</span>
+              <span className="text-lg text-white sm:text-xl">{item.value}</span>
             </span>
             {item.href.startsWith('mailto:') ? (
-              <Mail className="h-5 w-5 text-muted transition-colors group-hover:text-accent" />
+              <Mail className="h-5 w-5 shrink-0 text-muted transition-colors group-hover:text-accent" />
             ) : (
-              <ArrowUpRight className="h-5 w-5 text-muted transition-colors group-hover:text-accent" />
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-muted transition-colors group-hover:text-accent" />
             )}
           </a>
         ))}

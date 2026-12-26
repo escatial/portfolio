@@ -12,27 +12,28 @@ export function Archive() {
   return (
     <Section
       id="archive"
+      index="05 / 07"
       eyebrow="项目归档"
       title="其余全部仓库"
       lead="包括早期自建项目与外部开源项目的收录整理。收录的仓库来自他人开源项目，卡片上标注了上游原作者。"
     >
-      <h3 className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
+      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
         原创与实践 · {originals.length}
-      </h3>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      </p>
+      <ul className="mt-4 border-t border-line">
         {originals.map((p) => (
           <ProjectCard key={p.slug} project={p} />
         ))}
-      </div>
+      </ul>
 
-      <div className="mt-12">
+      <div className="mt-14">
         <button
           type="button"
           onClick={() => setShowForks((v) => !v)}
           aria-expanded={showForks}
           className="btn w-full justify-between sm:w-auto"
         >
-          <span className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
             收录与参考 · {forks.length}
           </span>
           <ChevronDown
@@ -40,11 +41,11 @@ export function Archive() {
           />
         </button>
         {showForks ? (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-4 border-t border-line">
             {forks.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}
-          </div>
+          </ul>
         ) : null}
       </div>
     </Section>

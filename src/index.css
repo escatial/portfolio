@@ -11,8 +11,15 @@
     scroll-padding-top: 5rem;
   }
   body {
-    @apply bg-bg text-slate-200 antialiased;
+    @apply bg-bg text-slate-300 antialiased;
     font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', system-ui, sans-serif;
+    /* 极淡的网格底纹 + 顶部暖光，给纯黑底一点材质感 */
+    background-image:
+      radial-gradient(120% 60% at 50% -10%, rgba(223, 166, 75, 0.07), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 72px 72px, 72px 72px;
+    background-attachment: fixed, fixed, fixed;
   }
   ::selection {
     @apply bg-accent/30 text-white;
@@ -27,19 +34,27 @@
     @apply mx-auto w-full max-w-shell px-5 sm:px-8;
   }
   .eyebrow {
-    @apply font-mono text-xs uppercase tracking-[0.18em] text-accent;
+    @apply font-mono text-[11px] uppercase tracking-[0.24em] text-accent;
+  }
+  /* 大标题：收紧字距、略微加重，形成编辑部的标题层级 */
+  .display {
+    @apply font-semibold tracking-tightest text-white;
   }
   .card {
-    @apply rounded-xl border border-line bg-surface/60 p-5 transition-colors duration-200 hover:border-accent/40;
+    @apply rounded-xl border border-line bg-surface/50 p-5 transition-colors duration-200 hover:border-accent/30;
   }
   .btn {
     @apply inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium transition-colors duration-200;
   }
   .btn-primary {
-    @apply border-accent/60 bg-accent/10 text-accent hover:bg-accent/20;
+    @apply border-accent/50 bg-accent/10 text-accent hover:bg-accent/20;
   }
   .btn:hover {
     @apply border-accent/40;
+  }
+  /* 归档区的一行式条目 */
+  .row-link {
+    @apply block transition-colors duration-200 hover:bg-white/[0.025];
   }
 }
 

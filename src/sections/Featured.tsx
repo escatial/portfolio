@@ -9,6 +9,7 @@ export function Featured() {
   return (
     <Section
       id="featured"
+      index="02 / 07"
       eyebrow="精选项目"
       title={`${list.length} 个能直接上手用的东西`}
       lead="每个项目都按同一个结构写：先说清要解决的痛点，再说解法与工程取舍，最后给可验证的结果。配图全部是本机跑起来的真实界面，不是效果图。"

@@ -9,8 +9,8 @@ function stats() {
   const featured = projects.filter((p) => p.featured && p.tier !== 'private-showcase').length
   const shots = projects.reduce((n, p) => n + (p.shots?.length ?? 0), 0)
   return [
-    { value: String(originals), label: '个公开原创仓库' },
-    { value: String(featured), label: '个精选项目' },
+    { value: String(originals), label: '公开原创仓库' },
+    { value: String(featured), label: '精选项目' },
     { value: String(shots), label: '张真实运行截图' },
     { value: String(forks), label: '个第三方项目收录' },
   ]
@@ -18,44 +18,52 @@ function stats() {
 
 export function Hero() {
   return (
-    <header className="shell flex min-h-[85vh] flex-col justify-center py-24">
-      <p className="eyebrow">{hero.role}</p>
-      <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
-        {hero.name}
-      </h1>
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">
-        {hero.headline}
-      </p>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">{hero.intro}</p>
-
-      <div className="mt-9 flex flex-wrap gap-3">
-        <a href={hero.primaryCta.href} className="btn btn-primary">
-          {hero.primaryCta.label} <ArrowRight className="h-4 w-4" />
-        </a>
-        <a href={hero.secondaryCta.href} className="btn">
-          {hero.secondaryCta.label}
-        </a>
+    <header className="shell pb-20 pt-12 sm:pb-28 sm:pt-16">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line pb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+        <span>escatial</span>
+        <span className="text-accent">{hero.role}</span>
+        <span>作品集 · 持续更新</span>
       </div>
 
-      <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
-        {stats().map((s) => (
-          <div key={s.label}>
-            <dt className="font-mono text-2xl font-semibold text-white sm:text-3xl">{s.value}</dt>
-            <dd className="mt-1 text-xs leading-relaxed text-muted">{s.label}</dd>
-          </div>
-        ))}
-      </dl>
+      <h1 className="display mt-14 text-[3.25rem] leading-[0.98] sm:text-[5.25rem]">
+        {hero.name}
+      </h1>
 
-      <ul className="mt-8 flex flex-wrap gap-2">
-        {hero.stack.map((s) => (
-          <li
-            key={s}
-            className="rounded-md border border-line bg-white/[0.03] px-2.5 py-1 font-mono text-xs text-muted"
-          >
-            {s}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-9 max-w-3xl text-xl leading-[1.55] text-slate-200 sm:text-[1.75rem]">
+        {hero.headline}
+      </p>
+
+      <div className="mt-12 grid gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="max-w-xl text-base leading-[1.9] text-muted">{hero.intro}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={hero.primaryCta.href} className="btn btn-primary">
+              {hero.primaryCta.label} <ArrowRight className="h-4 w-4" />
+            </a>
+            <a href={hero.secondaryCta.href} className="btn">
+              {hero.secondaryCta.label}
+            </a>
+          </div>
+        </div>
+
+        <dl className="lg:col-span-5">
+          {stats().map((s) => (
+            <div
+              key={s.label}
+              className="flex items-baseline justify-between gap-6 border-b border-line py-4 first:border-t"
+            >
+              <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+                {s.label}
+              </dt>
+              <dd className="font-mono text-2xl text-white">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <p className="mt-16 border-t border-line pt-5 font-mono text-xs leading-[2] text-muted">
+        {hero.stack.join(' · ')}
+      </p>
     </header>
   )
 }

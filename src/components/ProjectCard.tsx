@@ -33,7 +33,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
   const upstream =
     isFork && project.upstream ? (
-      <span className="col-span-full mt-1 font-mono text-[11px] text-muted/60">
+      <span className="block px-2 pb-4 font-mono text-[11px] text-muted/60">
         上游{' '}
         <a
           href={`https://github.com/${project.upstream}`}
@@ -55,8 +55,8 @@ export function ProjectCard({ project }: { project: Project }) {
             {project.tagline}
           </span>
           <span className="sm:col-span-3 sm:text-right">{meta}</span>
-          {upstream}
         </div>
+        {upstream}
       </li>
     )
   }
@@ -77,8 +77,8 @@ export function ProjectCard({ project }: { project: Project }) {
           {meta}
           <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-accent opacity-0 transition-opacity group-hover:opacity-100" />
         </span>
-        {upstream}
       </a>
+      {upstream}
     </li>
   )
 }
